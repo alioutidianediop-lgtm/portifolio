@@ -1,0 +1,40 @@
+{
+  "profil": {
+    "nom": "Aliou Tidiane Diop",
+    "formation": "BTS Gestion de la PME (GPME), 2025 à 2027, SKALE Collaborative Business School, Antony (92)",
+    "recherche": "alternance",
+    "rythme": "2 jours école, 3 jours entreprise",
+    "ville": "Sucy-en-Brie (94)",
+    "experiences": [
+      "Assistant de gestion en stage chez HIS (avril à mai 2026) : environ 17 factures par semaine sur Pennylane, suivi de 169 dossiers salariés sur Excel, rapprochements bancaires via Qonto, saisie sur Odoo",
+      "Assistant de direction en stage chez MJM Post Prod (janvier à mars 2026) : agendas de 7 collaborateurs, courriers, comptes rendus, environ 13 appels et courriers par semaine",
+      "Conseiller client et commercial chez Jumia Sénégal (sept. 2024 à mars 2025) : commandes, litiges, suivi commercial multicanal"
+    ]
+  },
+  "recherche": {
+    "mots_cles": ["assistant de gestion", "assistant administratif", "assistant comptable", "gestionnaire administratif"],
+    "departements": ["75", "92", "93", "94", "91", "78", "95", "77"],
+    "type": "alternance",
+    "intervalle_minutes": 60,
+    "score_minimum": 35
+  },
+  "competences": {
+    "facturation": 3, "facture": 3, "relance": 2, "rapprochement bancaire": 3, "tresorerie": 2,
+    "comptabilite": 3, "comptable": 3, "odoo": 4, "pennylane": 4, "qonto": 3, "erp": 2,
+    "excel": 3, "pack office": 2, "tableau de bord": 2, "reporting": 2, "paie": 2,
+    "ressources humaines": 2, "rh": 1, "relation client": 2, "service client": 2, "commande": 1,
+    "fournisseur": 2, "accueil": 1, "standard": 1, "agenda": 2, "courrier": 1, "classement": 1,
+    "gestion administrative": 3, "assistant": 2, "pme": 2
+  },
+  "a_exclure": ["ecole", "cfa", "centre de formation", "organisme de formation", "recrutement alternance cfa", "commission uniquement"],
+  "mail_candidat": "",
+  "telephone": "",
+  "france_travail": {
+    "client_id": "",
+    "client_secret": ""
+  },
+  "ia": {
+    "actif": false,
+    "modele": "claude-sonnet-5-5"
+  }
+}
