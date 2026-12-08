@@ -4,121 +4,418 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aliou Tidiane Diop, futur étudiant en BTS GPME, recherche une alternance en Île-de-France. Facturation, suivi administratif, relation client, tableaux de bord.">
     <title>Aliou Tidiane Diop - Portfolio GPME</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header>
-        <div class="logo">Aliou.Dev</div>
-        <nav>
+    <header class="site-header">
+        <a href="#profil" class="logo">Aliou T. Diop</a>
+        <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav">Menu</button>
+        <nav id="main-nav">
             <ul>
                 <li><a href="#profil">Profil</a></li>
-                <li><a href="#experiences">Expériences</a></li>
+                <li><a href="#competences">Compétences</a></li>
+                <li><a href="#outils">Outils</a></li>
+                <li><a href="#experiences">Parcours</a></li>
                 <li><a href="#contact">Contact</a></li>
             </ul>
         </nav>
         <a href="mailto:alioutidianediop@gmail.com" class="btn-primary">Me recruter</a>
     </header>
 
-    <section id="profil" class="hero">
-    <h1>Aliou Tidiane Diop</h1>
-    <p class="subtitle">En route vers un BTS GPME & Votre Alternance</p>
-    
-    <div class="skills-showcase">
-        <h2>Mes Domaines d'Intervention en Alternance</h2>
-        
-        <div class="skills-nav">
-            <button class="skill-btn active" data-category="admin">Gest. Administrative</button>
-            <button class="skill-btn" data-category="comm">Gest. Commerciale</button>
-            <button class="skill-btn" data-category="pilote">Pilotage & Numérique</button>
-        </div>
+    <main>
 
-        <div class="skill-content active" id="skill-admin">
-            <ul>
-                <li>Traitement des flux d'information (Courriers, Mails).</li>
-                <li>Utilisation quotidienne d'ERP (Gestion de facturation, devis).</li>
-                <li>Support de direction & Organisation de réunions.</li>
-                <li>Suivi rigoureux des procédures internes.</li>
-            </ul>
-        </div>
-        
-        <div class="skill-content" id="skill-comm">
-            <ul>
-                <li>Relation client & Accueil téléphonique professionnel.</li>
-                <li>Création de supports de communication simples.</li>
-                <li>Suivi des dossiers clients et prospects.</li>
-                <li>Mise à jour de bases de données (CRM).</li>
-            </ul>
-        </div>
-        
-        <div class="skill-content" id="skill-pilote">
-            <ul>
-                <li>Suivi des indicateurs de performance (Tableaux de bord Excel).</li>
-                <li>Participation au développement numérique de la PME.</li>
-                <li>Archivage & Sécurisation des données administratives.</li>
-                <li>Support dans le suivi RH de base.</li>
-            </ul>
-        </div>
-    </div>
-</section>
-    </section>
-
-    <section id="experiences" class="container">
-    <h2 class="section-title">Parcours Professionnel & Missions</h2>
-    <div class="grid">
-        
-        <div class="card reveal">
-            <div class="header-card">
-                <span class="tag">Stage (3 mois)</span>
-                <h3>Assistant de Gestion PME</h3>
-                <p class="company">MJM POST PROD | 📍 Boulogne-Billancourt (92)</p>
+        <!-- PROFIL -->
+        <section id="profil" class="hero">
+            <div class="hero-text">
+                <p class="eyebrow">Recherche d'alternance · BTS GPME</p>
+                <h1>Aliou Tidiane Diop</h1>
+                <p class="lead">
+                    Je prépare un BTS Gestion de la PME et je cherche une entreprise
+                    pour mon alternance. J'ai déjà fait de la facturation sur Odoo,
+                    des rapprochements bancaires sur Qonto et des tableaux de bord
+                    Excel en stage. Je sais comment tourne l'administratif d'une
+                    petite structure, et c'est là que je veux être utile.
+                </p>
+                <div class="hero-actions">
+                    <a href="mailto:alioutidianediop@gmail.com" class="btn-primary">M'écrire</a>
+                    <a href="#competences" class="btn-ghost">Voir mes compétences</a>
+                </div>
             </div>
-            <div class="card-body">
-                <h4>🎯 Missions Clés :</h4>
-                <ul>
-                    <li><strong>Gestion de la Facturation :</strong> Établissement des factures clients et suivi des règlements via <strong>Odoo</strong>.</li>
-                    <li><strong>Administration Financière :</strong> Rapprochement bancaire et gestion des justificatifs de dépenses sur <strong>Qonto</strong>.</li>
-                    <li><strong>Logistique Administrative :</strong> Gestion du flux de courriers (arrivée/départ) et archivage numérique sécurisé.</li>
-                    <li><strong>Support Opérationnel :</strong> Soutien aux équipes de production pour la coordination administrative des projets.</li>
-                </ul>
+
+            <dl class="facts">
+                <div>
+                    <dt>Rythme</dt>
+                    <dd>2 jours école, 3 jours entreprise</dd>
+                </div>
+                <div>
+                    <dt>Lieu</dt>
+                    <dd>Sucy-en-Brie, mobile en Île-de-France</dd>
+                </div>
+                <div>
+                    <dt>Expérience</dt>
+                    <dd>2 stages de 3 mois en gestion et direction</dd>
+                </div>
+                <div>
+                    <dt>Outils pratiqués</dt>
+                    <dd>Odoo, Qonto, Excel</dd>
+                </div>
+            </dl>
+        </section>
+
+        <!-- COMPETENCES -->
+        <section id="competences" class="section">
+            <div class="section-head">
+                <span class="section-num">01</span>
+                <h2>Compétences</h2>
+                <p>
+                    Classées selon les quatre grands blocs du BTS GPME. Pour chaque
+                    point, j'indique où je l'ai mis en pratique.
+                </p>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="Blocs de compétences">
+                <button class="tab active" role="tab" id="tab-clients" aria-selected="true" aria-controls="panel-clients">
+                    <span class="tab-num">Bloc 1</span> Clients &amp; fournisseurs
+                </button>
+                <button class="tab" role="tab" id="tab-risques" aria-selected="false" aria-controls="panel-risques" tabindex="-1">
+                    <span class="tab-num">Bloc 2</span> Finance &amp; risques
+                </button>
+                <button class="tab" role="tab" id="tab-rh" aria-selected="false" aria-controls="panel-rh" tabindex="-1">
+                    <span class="tab-num">Bloc 3</span> Ressources humaines
+                </button>
+                <button class="tab" role="tab" id="tab-fonctionnement" aria-selected="false" aria-controls="panel-fonctionnement" tabindex="-1">
+                    <span class="tab-num">Bloc 4</span> Organisation &amp; numérique
+                </button>
+            </div>
+
+            <!-- Bloc 1 -->
+            <div class="panel active" role="tabpanel" id="panel-clients" aria-labelledby="tab-clients">
+                <p class="panel-intro">
+                    Gérer la relation avec les clients et les fournisseurs : de la
+                    première prise de contact jusqu'à l'encaissement.
+                </p>
+                <div class="skill-list">
+                    <article class="skill">
+                        <h3>Facturation et suivi des règlements</h3>
+                        <p>
+                            J'établis les factures clients dans l'ERP, je vérifie
+                            les échéances et je repère les paiements en retard pour
+                            les relancer.
+                        </p>
+                        <span class="where">Pratiqué chez MJM Post Prod · Odoo</span>
+                    </article>
+                    <article class="skill">
+                        <h3>Devis</h3>
+                        <p>
+                            Préparation des devis dans l'ERP à partir des demandes
+                            clients, puis transformation en facture une fois validés.
+                        </p>
+                        <span class="where">ERP de gestion</span>
+                    </article>
+                    <article class="skill">
+                        <h3>Accueil téléphonique</h3>
+                        <p>
+                            Je réponds aux appels, je comprends la demande, je
+                            l'oriente vers la bonne personne ou je prends un message
+                            complet pour qu'on puisse rappeler sans reposer les
+                            questions.
+                        </p>
+                        <span class="where">Pratiqué chez Hetep-Iaout Services</span>
+                    </article>
+                    <article class="skill">
+                        <h3>Suivi des clients et prospects</h3>
+                        <p>
+                            Mise à jour des fiches dans le CRM, suivi des dossiers en
+                            cours, pour que l'historique de chaque client reste
+                            fiable.
+                        </p>
+                        <span class="where">CRM</span>
+                    </article>
+                </div>
+            </div>
+
+            <!-- Bloc 2 -->
+            <div class="panel" role="tabpanel" id="panel-risques" aria-labelledby="tab-risques" hidden>
+                <p class="panel-intro">
+                    Participer à la gestion des risques : surveiller la trésorerie,
+                    garder des pièces justificatives propres, protéger les données.
+                </p>
+                <div class="skill-list">
+                    <article class="skill">
+                        <h3>Rapprochement bancaire</h3>
+                        <p>
+                            Je compare les opérations du compte avec les factures et
+                            les dépenses enregistrées pour que chaque mouvement ait
+                            une explication.
+                        </p>
+                        <span class="where">Pratiqué chez MJM Post Prod · Qonto</span>
+                    </article>
+                    <article class="skill">
+                        <h3>Justificatifs de dépenses</h3>
+                        <p>
+                            Collecte et rattachement des justificatifs à chaque
+                            dépense. Ça évite les trous au moment de la clôture
+                            ou d'un contrôle.
+                        </p>
+                        <span class="where">Pratiqué chez MJM Post Prod · Qonto</span>
+                    </article>
+                    <article class="skill">
+                        <h3>Archivage numérique sécurisé</h3>
+                        <p>
+                            Classement des documents administratifs avec un nommage
+                            clair, pour retrouver une pièce en quelques secondes et
+                            limiter les accès à ce qui est confidentiel.
+                        </p>
+                        <span class="where">Pratiqué chez MJM Post Prod</span>
+                    </article>
+                    <article class="skill">
+                        <h3>Respect des procédures internes</h3>
+                        <p>
+                            Je suis les procédures en place et je signale quand une
+                            étape est oubliée ou peut être simplifiée.
+                        </p>
+                        <span class="where">Les deux stages</span>
+                    </article>
+                </div>
+            </div>
+
+            <!-- Bloc 3 -->
+            <div class="panel" role="tabpanel" id="panel-rh" aria-labelledby="tab-rh" hidden>
+                <p class="panel-intro">
+                    Gérer le personnel et contribuer à la gestion des ressources
+                    humaines. C'est le bloc où j'ai le moins pratiqué, et celui que
+                    je veux le plus développer en alternance.
+                </p>
+                <div class="skill-list">
+                    <article class="skill">
+                        <h3>Suivi administratif du personnel</h3>
+                        <p>
+                            Appui sur les tâches RH de base : tenue des dossiers,
+                            suivi des absences et des documents à collecter.
+                        </p>
+                        <span class="where">Notions, à approfondir</span>
+                    </article>
+                    <article class="skill">
+                        <h3>Communication interne</h3>
+                        <p>
+                            Rédaction de notes internes claires, dans le ton et la
+                            charte de l'entreprise.
+                        </p>
+                        <span class="where">Pratiqué chez Hetep-Iaout Services</span>
+                    </article>
+                </div>
+            </div>
+
+            <!-- Bloc 4 -->
+            <div class="panel" role="tabpanel" id="panel-fonctionnement" aria-labelledby="tab-fonctionnement" hidden>
+                <p class="panel-intro">
+                    Soutenir le fonctionnement et le développement de la PME :
+                    organiser, piloter avec des chiffres, faire circuler
+                    l'information.
+                </p>
+                <div class="skill-list">
+                    <article class="skill">
+                        <h3>Tableaux de bord Excel</h3>
+                        <p>
+                            Création et mise à jour de tableaux de suivi d'activité
+                            pour que la direction voie les chiffres clés d'un coup
+                            d'œil.
+                        </p>
+                        <span class="where">Pratiqué chez Hetep-Iaout Services · Excel</span>
+                    </article>
+                    <article class="skill">
+                        <h3>Agendas et réunions</h3>
+                        <p>
+                            Gestion d'agendas chargés, calage des rendez-vous,
+                            préparation des dossiers avant chaque réunion de
+                            direction.
+                        </p>
+                        <span class="where">Pratiqué chez Hetep-Iaout Services</span>
+                    </article>
+                    <article class="skill">
+                        <h3>Flux de courrier et de mails</h3>
+                        <p>
+                            Tri du courrier entrant et sortant, traitement des mails,
+                            rédaction de réponses professionnelles.
+                        </p>
+                        <span class="where">Les deux stages</span>
+                    </article>
+                    <article class="skill">
+                        <h3>Coordination avec les équipes</h3>
+                        <p>
+                            Faire le lien entre l'administratif et les équipes de
+                            production pour que les projets avancent sans blocage
+                            de paperasse.
+                        </p>
+                        <span class="where">Pratiqué chez MJM Post Prod</span>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- OUTILS -->
+        <section id="outils" class="section section-alt">
+            <div class="section-head">
+                <span class="section-num">02</span>
+                <h2>Outils</h2>
+                <p>Ce que j'ai utilisé en situation réelle, et pour quoi faire.</p>
+            </div>
+
+            <div class="tools">
+                <div class="tool">
+                    <h3>Odoo</h3>
+                    <p>ERP. Factures clients, devis, suivi des paiements.</p>
+                    <span class="level">Utilisé en stage</span>
+                </div>
+                <div class="tool">
+                    <h3>Qonto</h3>
+                    <p>Banque pro. Rapprochement bancaire, justificatifs de dépenses.</p>
+                    <span class="level">Utilisé en stage</span>
+                </div>
+                <div class="tool">
+                    <h3>Excel</h3>
+                    <p>Tableaux de bord, suivi d'indicateurs, listes de suivi.</p>
+                    <span class="level">Utilisé en stage</span>
+                </div>
+                <div class="tool">
+                    <h3>CRM</h3>
+                    <p>Fiches clients et prospects, historique des échanges.</p>
+                    <span class="level">Bases</span>
+                </div>
+                <div class="tool">
+                    <h3>Messagerie et agendas</h3>
+                    <p>Mails pros, partage d'agendas, organisation de réunions.</p>
+                    <span class="level">Utilisé en stage</span>
+                </div>
+            </div>
+
+            <div class="qualities">
+                <h3>Ce que mes tuteurs de stage ont pu voir</h3>
+                <div class="quality-grid">
+                    <div>
+                        <h4>Rigueur</h4>
+                        <p>Un rapprochement bancaire ne tolère pas l'à-peu-près. Je vérifie avant de valider.</p>
+                    </div>
+                    <div>
+                        <h4>Discrétion</h4>
+                        <p>J'ai manipulé des données financières et des dossiers de direction. Ce qui est confidentiel le reste.</p>
+                    </div>
+                    <div>
+                        <h4>Sens du service</h4>
+                        <p>Au téléphone, la personne en face doit repartir avec une réponse ou un rappel prévu.</p>
+                    </div>
+                    <div>
+                        <h4>Organisation</h4>
+                        <p>Plusieurs agendas, des dossiers de réunion, le courrier du jour : je priorise sans rien laisser tomber.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PARCOURS -->
+        <section id="experiences" class="section">
+            <div class="section-head">
+                <span class="section-num">03</span>
+                <h2>Parcours</h2>
+                <p>Deux stages de trois mois, deux environnements différents.</p>
+            </div>
+
+            <ol class="timeline">
+                <li class="job reveal">
+                    <div class="job-meta">
+                        <span class="tag">Stage · 3 mois</span>
+                        <span class="job-place">Boulogne-Billancourt (92)</span>
+                    </div>
+                    <div class="job-body">
+                        <h3>Assistant de gestion PME</h3>
+                        <p class="company">MJM Post Prod</p>
+                        <p class="job-context">
+                            Société de post-production audiovisuelle. J'étais
+                            côté gestion, au service des équipes de production.
+                        </p>
+                        <ul>
+                            <li><strong>Facturation :</strong> établissement des factures clients et suivi des règlements sur Odoo.</li>
+                            <li><strong>Finance :</strong> rapprochement bancaire et gestion des justificatifs de dépenses sur Qonto.</li>
+                            <li><strong>Courrier et archives :</strong> gestion des arrivées et départs, archivage numérique sécurisé.</li>
+                            <li><strong>Support aux équipes :</strong> coordination administrative des projets de production.</li>
+                        </ul>
+                        <p class="takeaway">
+                            Ce que j'en retiens : la facturation et la trésorerie
+                            d'une PME se jouent sur le suivi au quotidien, pas en fin
+                            de mois.
+                        </p>
+                    </div>
+                </li>
+
+                <li class="job reveal">
+                    <div class="job-meta">
+                        <span class="tag">Stage · 3 mois</span>
+                        <span class="job-place">Saint-Denis (93)</span>
+                    </div>
+                    <div class="job-body">
+                        <h3>Assistant de direction</h3>
+                        <p class="company">Hetep-Iaout Services</p>
+                        <p class="job-context">
+                            Poste au plus près de la direction, entre accueil,
+                            organisation et suivi d'activité.
+                        </p>
+                        <ul>
+                            <li><strong>Relation client :</strong> accueil téléphonique, qualification des appels, prise de messages.</li>
+                            <li><strong>Pilotage :</strong> création et mise à jour de tableaux de bord sur Excel.</li>
+                            <li><strong>Écrit professionnel :</strong> courriels et notes internes dans le respect de la charte.</li>
+                            <li><strong>Organisation :</strong> gestion d'agendas et préparation des dossiers de réunion.</li>
+                        </ul>
+                        <p class="takeaway">
+                            Ce que j'en retiens : une direction a besoin d'infos
+                            fiables et prêtes au bon moment. Mon rôle, c'était
+                            d'anticiper.
+                        </p>
+                    </div>
+                </li>
+
+                <li class="job job-next reveal">
+                    <div class="job-meta">
+                        <span class="tag tag-next">Prochaine étape</span>
+                        <span class="job-place">Île-de-France</span>
+                    </div>
+                    <div class="job-body">
+                        <h3>Alternant BTS GPME</h3>
+                        <p class="company">Votre entreprise ?</p>
+                        <p class="job-context">
+                            Je cherche une PME où je peux prendre en charge une
+                            vraie partie de l'administratif et progresser sur la RH
+                            et la gestion commerciale.
+                        </p>
+                    </div>
+                </li>
+            </ol>
+        </section>
+
+    </main>
+
+    <!-- CONTACT -->
+    <footer id="contact" class="site-footer">
+        <div class="footer-inner">
+            <div>
+                <h2>On en parle ?</h2>
+                <p>
+                    Disponible pour un entretien. Rythme 2 jours école,
+                    3 jours entreprise. Basé à Sucy-en-Brie, je me déplace
+                    partout en Île-de-France.
+                </p>
+            </div>
+            <div class="contact-links">
+                <a href="mailto:alioutidianediop@gmail.com">alioutidianediop@gmail.com</a>
+                <a href="tel:+33687248220">06 87 24 82 20</a>
             </div>
         </div>
-
-        <div class="card reveal">
-            <div class="header-card">
-                <span class="tag">Stage (3 mois)</span>
-                <h3>Assistant de Direction</h3>
-                <p class="company">HETEP-IAOUT SERVICES | 📍 Saint-Denis (93)</p>
-            </div>
-            <div class="card-body">
-                <h4>🎯 Missions Clés :</h4>
-                <ul>
-                    <li><strong>Relation Clientèle :</strong> Accueil téléphonique de premier niveau, qualification des appels et prise de messages.</li>
-                    <li><strong>Pilotage d'Activité :</strong> Création et mise à jour de tableaux de bord de suivi sur <strong>Microsoft Excel</strong>.</li>
-                    <li><strong>Communication Écrite :</strong> Rédaction de courriels professionnels et de notes internes en respectant la charte de l'entreprise.</li>
-                    <li><strong>Organisation :</strong> Gestion d'agendas complexes et préparation des dossiers de réunions pour la direction.</li>
-                </ul>
-            </div>
-        </div>
-
-    </div>
-</section>
-
-    <footer id="contact">
-        <h2>Contact & Mobilité</h2>
-        <p>📍 Basé à Sucy-en-Brie | 🚗 Mobile Île-de-France</p>
-        <p>📅 Rythme : 2j École / 3j Entreprise</p>
-        <div class="contact-links">
-            <a href="tel:0687248220">📞 06 87 24 82 20</a> | 
-            <a href="mailto:alioutidianediop@gmail.com">📧 Envoyer un mail</a>
-        </div>
-        <p class="copyright">&copy; 2026 - Aliou Tidiane Diop</p>
         <div class="thank-you-container">
-    <p id="animated-thanks"></p>
-    <span class="typing-cursor">|</span>
-</div>
-
+            <p id="animated-thanks"></p><span class="typing-cursor" aria-hidden="true">|</span>
+        </div>
+        <p class="copyright">&copy; 2026 Aliou Tidiane Diop</p>
     </footer>
 
     <script src="script.js"></script>
