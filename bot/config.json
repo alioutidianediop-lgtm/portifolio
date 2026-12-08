@@ -12,21 +12,67 @@
     ]
   },
   "recherche": {
-    "mots_cles": ["assistant de gestion", "assistant administratif", "assistant comptable", "gestionnaire administratif"],
-    "departements": ["75", "92", "93", "94", "91", "78", "95", "77"],
+    "mots_cles": [
+      "assistant de gestion",
+      "assistant administratif",
+      "assistant comptable",
+      "gestionnaire administratif"
+    ],
+    "departements": [
+      "75",
+      "92",
+      "93",
+      "94",
+      "91",
+      "78",
+      "95",
+      "77"
+    ],
     "type": "alternance",
     "intervalle_minutes": 60,
-    "score_minimum": 35
+    "score_minimum": 35,
+    "jours_max": 30
   },
   "competences": {
-    "facturation": 3, "facture": 3, "relance": 2, "rapprochement bancaire": 3, "tresorerie": 2,
-    "comptabilite": 3, "comptable": 3, "odoo": 4, "pennylane": 4, "qonto": 3, "erp": 2,
-    "excel": 3, "pack office": 2, "tableau de bord": 2, "reporting": 2, "paie": 2,
-    "ressources humaines": 2, "rh": 1, "relation client": 2, "service client": 2, "commande": 1,
-    "fournisseur": 2, "accueil": 1, "standard": 1, "agenda": 2, "courrier": 1, "classement": 1,
-    "gestion administrative": 3, "assistant": 2, "pme": 2
+    "facturation": 3,
+    "facture": 3,
+    "relance": 2,
+    "rapprochement bancaire": 3,
+    "tresorerie": 2,
+    "comptabilite": 3,
+    "comptable": 3,
+    "odoo": 4,
+    "pennylane": 4,
+    "qonto": 3,
+    "erp": 2,
+    "excel": 3,
+    "pack office": 2,
+    "tableau de bord": 2,
+    "reporting": 2,
+    "paie": 2,
+    "ressources humaines": 2,
+    "rh": 1,
+    "relation client": 2,
+    "service client": 2,
+    "commande": 1,
+    "fournisseur": 2,
+    "accueil": 1,
+    "standard": 1,
+    "agenda": 2,
+    "courrier": 1,
+    "classement": 1,
+    "gestion administrative": 3,
+    "assistant": 2,
+    "pme": 2
   },
-  "a_exclure": ["ecole", "cfa", "centre de formation", "organisme de formation", "recrutement alternance cfa", "commission uniquement"],
+  "a_exclure": [
+    "ecole",
+    "cfa",
+    "centre de formation",
+    "organisme de formation",
+    "recrutement alternance cfa",
+    "commission uniquement"
+  ],
   "mail_candidat": "",
   "telephone": "",
   "france_travail": {
@@ -36,5 +82,75 @@
   "ia": {
     "actif": false,
     "modele": "claude-sonnet-5-5"
+  },
+  "cv": {
+    "titre_ligne": "Étudiant BTS Gestion de la PME, en recherche d'alternance (2 jours école, 3 jours entreprise)",
+    "ville": "Sucy-en-Brie (94), mobile en Île-de-France",
+    "formation": [
+      "BTS Gestion de la PME (GPME), 2025 à 2027, SKALE Collaborative Business School, Antony (92)",
+      "Gestion administrative, comptable et commerciale d'une PME",
+      "Communication interne et externe, gestion des risques, participation à la gestion des ressources humaines"
+    ],
+    "experiences": [
+      {
+        "poste": "Assistant de gestion (stage)",
+        "lieu": "Hetep-Iaout Services (HIS), La Courneuve (93)",
+        "periode": "Avril à mai 2026",
+        "puces": [
+          "Facturation : traitement d'environ 17 factures clients et fournisseurs par semaine sur Pennylane, suivi des règlements et relances",
+          "Gestion RH : mise à jour et suivi de 169 dossiers salariés sur une base Excel, collecte des éléments variables de paie",
+          "Trésorerie : rapprochements bancaires et suivi des flux de paiement via Qonto",
+          "ERP : saisie, classement et mise à jour des données sur Odoo"
+        ]
+      },
+      {
+        "poste": "Assistant de direction (stage)",
+        "lieu": "MJM Post Prod, Boulogne-Billancourt (92)",
+        "periode": "Janvier à mars 2026",
+        "puces": [
+          "Support direction : gestion des agendas de 7 collaborateurs, rédaction de courriers et comptes rendus, préparation des dossiers de réunion",
+          "Standard et accueil : traitement d'environ 13 appels et courriers par semaine, filtrage et qualification des communications",
+          "Administration : classement, archivage numérique et liaison entre les services"
+        ]
+      },
+      {
+        "poste": "Conseiller client et commercial",
+        "lieu": "Jumia Sénégal, Thiès (Sénégal)",
+        "periode": "Sept. 2024 à mars 2025",
+        "puces": [
+          "Relation client : traitement des commandes et suivi commercial multicanal (téléphone, chat, e-mail)",
+          "Fidélisation : gestion des litiges et amélioration de la satisfaction client"
+        ]
+      }
+    ],
+    "outils": "Odoo (ERP), Pennylane, Qonto, Pack Office (Word, Excel, PowerPoint), Google Workspace, HTML, CSS, JavaScript, WordPress",
+    "langues": "Français (langue maternelle), anglais (notions)",
+    "interets": "Tennis, Formule 1, lecture, technologie, développement personnel",
+    "competences_possedees": [
+      "Facturation",
+      "Relances et recouvrement",
+      "Rapprochement bancaire",
+      "Trésorerie",
+      "Odoo",
+      "Pennylane",
+      "Qonto",
+      "ERP",
+      "Excel",
+      "Pack Office",
+      "Google Workspace",
+      "Paie",
+      "Ressources humaines",
+      "Relation client",
+      "Gestion des commandes",
+      "Suivi commercial",
+      "Relation fournisseurs",
+      "Accueil et standard",
+      "Agenda et organisation",
+      "Courriers et comptes rendus",
+      "Classement et archivage",
+      "Gestion administrative",
+      "Gestion de PME",
+      "Comptabilité"
+    ]
   }
 }

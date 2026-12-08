@@ -26,7 +26,9 @@ def db():
     c.execute("""CREATE TABLE IF NOT EXISTS offres(
         id TEXT PRIMARY KEY, titre TEXT, entreprise TEXT, lieu TEXT, url TEXT, contact TEXT,
         description TEXT, score INTEGER, trouve TEXT, statut TEXT DEFAULT 'nouvelle',
-        lettre TEXT, relance TEXT)""")
+        lettre TEXT, relance TEXT, publiee TEXT)""")
+    if "publiee" not in [r[1] for r in c.execute("PRAGMA table_info(offres)")]:
+        c.execute("ALTER TABLE offres ADD COLUMN publiee TEXT")
     return c
 
 
@@ -36,11 +38,11 @@ def sauver(offre):
     if cur.fetchone():
         c.close()
         return False
-    c.execute("""INSERT INTO offres(id,titre,entreprise,lieu,url,contact,description,score,trouve,lettre)
-                 VALUES(?,?,?,?,?,?,?,?,?,?)""",
+    c.execute("""INSERT INTO offres(id,titre,entreprise,lieu,url,contact,description,score,trouve,lettre,publiee)
+                 VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
               (offre["id"], offre["titre"], offre["entreprise"], offre["lieu"], offre["url"],
                offre.get("contact", ""), offre["description"], offre["score"],
-               datetime.now().isoformat(timespec="seconds"), offre.get("lettre", "")))
+               datetime.now().isoformat(timespec="seconds"), offre.get("lettre", ""), offre.get("publiee", "")))
     c.commit(); c.close()
     return True
 
@@ -60,6 +62,13 @@ def lister():
     rows = c.execute("SELECT * FROM offres ORDER BY (statut='nouvelle') DESC, score DESC").fetchall()
     c.close()
     return rows
+
+
+def age_jours(date_iso):
+    try:
+        return (datetime.now() - datetime.strptime(date_iso[:10], "%Y-%m-%d")).days
+    except (ValueError, TypeError):
+        return 0  # date inconnue : on garde l'offre
 
 
 # ---------- Score ----------
@@ -96,7 +105,8 @@ def source_france_travail(cfg):
                 data=corps, headers={"Content-Type": "application/x-www-form-urlencoded"})["access_token"]
     offres = []
     for mot in cfg["recherche"]["mots_cles"]:
-        p = {"motsCles": mot, "departement": ",".join(cfg["recherche"]["departements"][:5]), "range": "0-29"}
+        p = {"motsCles": mot, "departement": ",".join(cfg["recherche"]["departements"][:5]), "range": "0-29",
+             "publieeDepuis": 31 if cfg["recherche"]["jours_max"] > 14 else 14 if cfg["recherche"]["jours_max"] > 7 else 7}
         if cfg["recherche"]["type"] == "alternance":
             p["natureContrat"] = "E1,E2"
         elif cfg["recherche"]["type"] == "stage":
@@ -113,7 +123,7 @@ def source_france_travail(cfg):
                 "lieu": (o.get("lieuTravail") or {}).get("libelle", ""),
                 "url": (o.get("origineOffre") or {}).get("urlOrigine", ""),
                 "contact": (o.get("contact") or {}).get("courriel", ""),
-                "description": o.get("description", "")})
+                "description": o.get("description", ""), "publiee": (o.get("dateCreation") or "")[:10]})
         time.sleep(0.4)  # l'API limite le débit
     return offres
 
@@ -122,10 +132,10 @@ def source_demo(cfg):
     """Quelques offres fictives pour tester le bot sans clé ni connexion."""
     return [
         {"id": "demo-1", "titre": "Assistant de gestion en alternance (BTS GPME)", "entreprise": "Exemple SARL",
-         "lieu": "Créteil (94)", "url": "https://example.org/offre1", "contact": "rh@example.org",
+         "lieu": "Créteil (94)", "publiee": (datetime.now() - __import__("datetime").timedelta(days=3)).strftime("%Y-%m-%d"), "url": "https://example.org/offre1", "contact": "rh@example.org",
          "description": "Facturation clients et fournisseurs, relances, rapprochements bancaires, saisie sur Odoo, suivi sous Excel, accueil et standard. PME de 25 personnes."},
         {"id": "demo-2", "titre": "Assistant administratif et comptable alternance", "entreprise": "Atelier Test SAS",
-         "lieu": "Paris 12e (75)", "url": "https://example.org/offre2", "contact": "",
+         "lieu": "Paris 12e (75)", "publiee": (datetime.now() - __import__("datetime").timedelta(days=45)).strftime("%Y-%m-%d"), "url": "https://example.org/offre2", "contact": "",
          "description": "Gestion administrative, classement, comptabilité fournisseurs avec Pennylane, courrier, agenda de la direction, reporting mensuel."},
         {"id": "demo-3", "titre": "Alternance CFA Gestion", "entreprise": "CFA Démo",
          "lieu": "Évry (91)", "url": "https://example.org/offre3", "contact": "",
@@ -184,6 +194,8 @@ def cycle(sources=None, journal=print):
             journal(f"source {nom} : {e}")
             continue
         for o in offres:
+            if age_jours(o.get("publiee")) > cfg["recherche"]["jours_max"]:
+                continue  # trop ancienne
             score, trouvees = evaluer(o["titre"], o["description"], cfg)
             o["score"] = score
             if score < cfg["recherche"]["score_minimum"]:
