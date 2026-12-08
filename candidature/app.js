@@ -8,29 +8,31 @@ const store = {
 /* ---------- Profil par défaut (ce que tu as vraiment fait) ---------- */
 const DEFAULT_PROFILE = {
   name: 'Aliou Tidiane Diop',
-  mail: '', tel: '', city: 'Sucy-en-Brie (94), mobile en Île-de-France',
-  edu: 'BTS Gestion de la PME (GPME), en apprentissage. Rythme : 2 jours école, 3 jours entreprise.',
+  mail: '', tel: '',
+  city: 'Sucy-en-Brie (94), mobile en Île-de-France (75/91/92/93/94/95)',
+  edu: "BTS Gestion de la PME (GPME), 2e année, 2025-2027, SKALE Collaborative Business School, Antony (92). Rythme : 2 jours école, 3 jours entreprise.",
   base: `EXPÉRIENCES
-Stage de 3 mois, MJM Post Prod (gestion et direction)
-- Facturation clients dans Odoo, vérification des échéances et relance des paiements en retard
-- Préparation des devis dans l'ERP, transformés en factures une fois validés
-- Rapprochement bancaire sur Qonto pour expliquer chaque mouvement du compte
-- Collecte et rattachement des justificatifs de dépenses dans Qonto
-- Archivage numérique sécurisé avec un nommage clair des documents
-- Coordination entre l'administratif et les équipes de production
+Assistant de gestion (stage), Hetep-Iaout Services (HIS), La Courneuve (93), avr. à mai 2026
+- Facturation : traitement d'environ 17 factures clients et fournisseurs par semaine sur Pennylane, suivi des règlements et relances
+- Gestion RH : mise à jour et suivi de 169 dossiers salariés sur une base Excel, collecte des éléments variables de paie
+- Trésorerie : rapprochements bancaires et suivi des flux de paiement via Qonto
+- ERP : saisie, classement et mise à jour des données sur Odoo
 
-Stage de 3 mois, Hetep-Iaout Services (gestion et direction)
-- Accueil téléphonique : compréhension de la demande, orientation ou prise de message complet
-- Création et mise à jour de tableaux de bord Excel pour la direction
-- Gestion d'agendas chargés et préparation des dossiers avant les réunions de direction
-- Rédaction de notes internes dans le ton et la charte de l'entreprise
-- Tri du courrier, traitement des mails et rédaction de réponses professionnelles
+Assistant de direction (stage), MJM Post Prod, Boulogne-Billancourt (92), janv. à mars 2026
+- Support direction : gestion des agendas de 7 collaborateurs, rédaction de courriers et comptes rendus, préparation des dossiers de réunion
+- Standard et accueil : traitement d'environ 13 appels et courriers par semaine, filtrage et qualification des communications
+- Administration : classement, archivage numérique et liaison entre les services
+
+Conseiller client et commercial, Jumia Sénégal, Thiès (Sénégal), sept. 2024 à mars 2025
+- Relation client : traitement des commandes et suivi commercial multicanal (téléphone, chat, e-mail)
+- Fidélisation : gestion des litiges et amélioration de la satisfaction client
 
 COMPÉTENCES
-Odoo, Qonto, Excel, CRM
-Suivi des clients et prospects dans un CRM
-Respect des procédures internes
-Notions en suivi administratif du personnel (absences, documents à collecter), à approfondir`,
+Outils de gestion : Odoo (ERP), Pennylane, Qonto
+Bureautique : Pack Office (Word, Excel, PowerPoint), Google Workspace
+Digital : HTML, CSS, JavaScript, WordPress
+Langues : français (langue maternelle), anglais (notions, A1-A2)
+Qualités : rigueur, polyvalence, organisation, sens du service, esprit d'équipe`,
   key: '',
 };
 
@@ -44,6 +46,9 @@ const KW = [
   ['Comptabilité', ['comptabilite', 'comptable', 'ecritures', 'saisie comptable']],
   ['Justificatifs et pièces comptables', ['justificatif', 'justificatifs', 'pieces comptables', 'notes de frais']],
   ['Odoo', ['odoo']],
+  ['Pennylane', ['pennylane']],
+  ['Paie', ['paie', 'elements variables', 'variables de paie']],
+  ['Google Workspace', ['google workspace', 'google sheets', 'google docs']],
   ['Qonto', ['qonto']],
   ['ERP', ['erp', 'sage', 'ebp', 'cegid', 'dolibarr']],
   ['Excel', ['excel', 'tableur', 'tcd', 'tableaux croises']],
@@ -188,7 +193,7 @@ function generateLocal(co, job) {
   cv += 'EXPÉRIENCES\n';
   for (const e of exps) cv += `${e.title}\n${bulletsFor(e).map((x) => '- ' + x.b).join('\n')}\n\n`;
   cv += `FORMATION\n${p.edu}\n\n`;
-  const tools = KW.filter(([l]) => ['Odoo', 'Qonto', 'Excel', 'CRM'].includes(l) && countHits(norm(p.base), KW.find((k) => k[0] === l)[1])).map(([l]) => l);
+  const tools = KW.filter(([l]) => ['Odoo', 'Pennylane', 'Qonto', 'Excel', 'Pack Office', 'Google Workspace', 'CRM'].includes(l) && countHits(norm(p.base), KW.find((k) => k[0] === l)[1])).map(([l]) => l);
   if (tools.length) cv += `OUTILS\n${tools.join(', ')}\n`;
 
   const best = exps.map((e) => ({ e, items: bulletsFor(e).filter((x) => x.r > 0).slice(0, 3) })).filter((x) => x.items.length).sort((x, y) => y.items.reduce((s, i) => s + i.r, 0) - x.items.reduce((s, i) => s + i.r, 0));
@@ -196,8 +201,8 @@ function generateLocal(co, job) {
   let lm = `${p.name}\n${contact}\n\nObjet : candidature en alternance, ${job || 'assistant de gestion'}\n\nMadame, Monsieur,\n\n`;
   lm += `Je prépare un BTS Gestion de la PME en alternance et votre offre « ${job || 'assistant de gestion'} » chez ${company} correspond à ce que je cherche${top.length ? ' : ' + top.slice(0, 3).join(', ').toLowerCase() : ''}.\n\n`;
   if (best.length) {
-    lm += 'Mes deux stages m\'ont déjà mis dans le concret. ';
-    lm += best.slice(0, 2).map((x) => `${x.e.title.split(',')[1] ? 'Chez' + x.e.title.split(',')[1].replace(/\s*\(.*\)/, '') : 'Pendant un stage'}, j'ai notamment travaillé sur : ${x.items.map((i) => i.b.charAt(0).toLowerCase() + i.b.slice(1)).join(' ; ')}.`).join(' ');
+    lm += 'Mes expériences m\'ont déjà mis dans le concret. ';
+    lm += best.slice(0, 2).map((x) => `${x.e.title.split(',')[1] ? 'Chez' + x.e.title.split(',')[1].replace(/\s*\(.*\)/, '') : 'Pendant cette expérience'}, j'ai notamment travaillé sur : ${x.items.map((i) => i.b.charAt(0).toLowerCase() + i.b.slice(1)).join(' ; ')}.`).join(' ');
     lm += '\n\n';
   }
   lm += `Je travaille avec rigueur, je vérifie ce que je fais et je signale ce qui bloque. Le rythme de deux jours en école et trois jours en entreprise me permet d'apprendre en situation réelle et d'être utile à votre équipe dès le début.\n\n`;
