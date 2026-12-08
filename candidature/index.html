@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier de candidature</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Atelier de candidature</h1>
+    <small>Les offres en entrée, un CV et une lettre sur mesure en sortie. Tu relis et tu cliques.</small>
+  </div>
+  <label class="kind">Je cherche
+    <select id="kind">
+      <option value="stage">un stage</option>
+      <option value="alternance">une alternance</option>
+    </select>
+  </label>
+</header>
+
+<nav id="tabs">
+  <button data-t="search" class="on">1. Trouver</button>
+  <button data-t="one">2. Une offre</button>
+  <button data-t="batch">3. Plusieurs offres</button>
+  <button data-t="track">4. Suivi</button>
+  <button data-t="profile">Mon profil</button>
+</nav>
+
+<main>
+
+<section id="search" class="on">
+  <p>Un clic ouvre la recherche déjà remplie sur chaque site. Pour aller plus vite, utilise l'extension Claude in Chrome avec tes consignes.</p>
+  <div class="row">
+    <div><label for="q">Poste ou mots-clés</label><input id="q"></div>
+    <div><label for="loc">Lieu</label><input id="loc" value="Île-de-France"></div>
+  </div>
+  <div class="links" id="sitelinks"></div>
+  <p class="hint">Exclus les annonces publiées par des écoles ou des CFA : ce ne sont pas de vraies entreprises.</p>
+</section>
+
+<section id="one">
+  <div class="row">
+    <div><label for="co">Entreprise</label><input id="co" placeholder="Nom de l'entreprise"></div>
+    <div><label for="job">Intitulé du poste</label><input id="job" placeholder="Assistant de gestion"></div>
+    <div><label for="url">Lien de l'offre</label><input id="url" placeholder="https://..."></div>
+  </div>
+  <label for="offer">Texte de l'offre</label>
+  <textarea id="offer" placeholder="Colle ici l'annonce complète : missions, profil recherché, compétences."></textarea>
+  <button class="p" id="analyse">Analyser l'offre</button>
+
+  <div id="result" hidden>
+    <div class="score"><b id="pct">0%</b><div class="grow"><div class="bar"><i id="barfill"></i></div><div class="hint" id="scoretxt"></div></div></div>
+    <label>Demandé par l'offre et déjà dans ton profil</label>
+    <div class="tags" id="have"></div>
+    <label>Demandé par l'offre et absent de ton profil</label>
+    <div class="tags" id="miss"></div>
+    <div class="note w">Coche seulement ce que tu maîtrises vraiment. On te le demandera en entretien.</div>
+    <div class="row">
+      <div><label for="mode">Génération</label>
+        <select id="mode">
+          <option value="local">Sans IA (gratuit, immédiat)</option>
+          <option value="ia">Avec Claude (meilleur texte, clé API requise)</option>
+        </select></div>
+    </div>
+    <button class="p" id="gen">Générer le CV et la lettre</button>
+    <span class="hint" id="status"></span>
+    <div id="oneout"></div>
+  </div>
+</section>
+
+<section id="batch">
+  <p>Colle plusieurs offres à la suite, séparées par une ligne contenant seulement <code>---</code>. Si la première ligne d'une offre est <code>Entreprise | Poste | lien</code>, elle sert pour le suivi.</p>
+  <textarea id="batchin" style="min-height:260px" placeholder="ONDRH | Stage assistant comptable et gestion | https://...
+Texte de la première offre...
+---
+OA7 group | Stage assistant comptabilité et gestion
+Texte de la deuxième offre..."></textarea>
+  <div class="row">
+    <div><label for="bmode">Génération</label>
+      <select id="bmode">
+        <option value="local">Sans IA (gratuit, immédiat)</option>
+        <option value="ia">Avec Claude (clé API requise)</option>
+      </select></div>
+  </div>
+  <button class="p" id="bgo">Tout préparer</button>
+  <span class="hint" id="bstatus"></span>
+  <div id="bout"></div>
+</section>
+
+<section id="track">
+  <div class="acts"><button class="s" id="csv">Exporter en CSV</button></div>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Date</th><th>Type</th><th>Entreprise</th><th>Poste</th><th>Score</th><th>Statut</th><th>Relance</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <p class="hint" id="emptytrack">Aucune candidature pour l'instant. La relance est prévue 7 jours après l'envoi, la ligne passe en orange quand c'est le moment.</p>
+  <div id="relancebox" hidden>
+    <label for="relancetxt">Mail de relance (modifiable)</label>
+    <textarea id="relancetxt" style="min-height:200px"></textarea>
+    <div class="acts"><button class="s" data-copy="relancetxt">Copier</button></div>
+  </div>
+</section>
+
+<section id="profile">
+  <h2>Commun aux deux profils</h2>
+  <div class="row">
+    <div><label for="c_name">Nom</label><input id="c_name"></div>
+    <div><label for="c_mail">Email</label><input id="c_mail" placeholder="ton@email.fr"></div>
+    <div><label for="c_tel">Téléphone</label><input id="c_tel" placeholder="06 ..."></div>
+    <div><label for="c_city">Ville</label><input id="c_city"></div>
+    <div><label for="c_web">Portfolio</label><input id="c_web" placeholder="https://..."></div>
+  </div>
+  <label for="c_key">Clé API Anthropic (optionnelle)</label>
+  <input id="c_key" type="password" placeholder="sk-ant-...">
+  <p class="hint">Ces informations restent dans ce navigateur. Elles ne sont jamais envoyées en ligne, sauf le texte envoyé à Claude quand tu choisis le mode IA.</p>
+
+  <h2 id="ptitle">Profil stage</h2>
+  <label for="p_head">Titre du CV</label><input id="p_head">
+  <label for="p_edu">Formation</label><textarea id="p_edu" style="min-height:80px"></textarea>
+  <label for="p_base">Expériences et compétences (la seule source utilisée, rien n'est inventé)</label>
+  <textarea id="p_base" style="min-height:340px"></textarea>
+  <div class="acts">
+    <button class="p" id="saveprofile">Enregistrer</button>
+    <button class="s" id="resetprofile">Revenir au profil d'origine</button>
+    <span class="hint" id="saved"></span>
+  </div>
+</section>
+
+</main>
+<script src="app.js"></script>
+</body>
+</html>
