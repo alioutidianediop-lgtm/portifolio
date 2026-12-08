@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier de candidature</title>
+<style>
+  :root { --bg:#f6f5f1; --card:#fff; --ink:#1c1c1a; --mute:#6b6b66; --line:#e2e0d8; --acc:#1f5f4a; --acc2:#e8f1ed; --warn:#b4531a; --warn2:#fbeee3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:20px 24px; border-bottom:1px solid var(--line); background:var(--card); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  header h1 { font-size:20px; margin:0; }
+  header small { color:var(--mute); }
+  nav { display:flex; gap:4px; padding:12px 24px 0; flex-wrap:wrap; }
+  nav button { border:1px solid var(--line); border-bottom:none; background:#ecebe5; padding:9px 16px; border-radius:8px 8px 0 0; cursor:pointer; font:inherit; color:var(--mute); }
+  nav button.on { background:var(--card); color:var(--ink); font-weight:600; }
+  main { padding:0 24px 40px; max-width:1100px; margin:0 auto; }
+  section { display:none; background:var(--card); border:1px solid var(--line); border-radius:0 10px 10px 10px; padding:22px; }
+  section.on { display:block; }
+  label { display:block; font-weight:600; margin:14px 0 4px; }
+  input, textarea, select { width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:7px; font:inherit; background:#fff; color:var(--ink); }
+  textarea { min-height:140px; resize:vertical; }
+  .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+  button.p { background:var(--acc); color:#fff; border:none; padding:10px 18px; border-radius:7px; cursor:pointer; font:inherit; font-weight:600; margin-top:14px; }
+  button.s { background:#fff; border:1px solid var(--line); padding:8px 14px; border-radius:7px; cursor:pointer; font:inherit; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .hint { color:var(--mute); font-size:13px; margin:4px 0 0; }
+  .score { display:flex; align-items:center; gap:16px; margin:18px 0 6px; }
+  .score b { font-size:38px; color:var(--acc); }
+  .bar { flex:1; height:10px; background:var(--line); border-radius:6px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--acc); }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 12px; }
+  .tag { padding:3px 10px; border-radius:20px; font-size:13px; background:var(--acc2); color:var(--acc); }
+  .tag.miss { background:var(--warn2); color:var(--warn); }
+  .tag.miss label { display:inline; margin:0; font-weight:400; cursor:pointer; }
+  .tag.miss input { width:auto; margin-right:4px; }
+  .out { display:grid; grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); gap:16px; margin-top:16px; }
+  .out textarea { min-height:420px; font:13.5px/1.5 ui-monospace,Menlo,monospace; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .links { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .links a { padding:8px 14px; border:1px solid var(--line); border-radius:7px; text-decoration:none; color:var(--ink); background:#fff; }
+  .links a:hover { border-color:var(--acc); color:var(--acc); }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); font-size:14px; vertical-align:middle; }
+  td input, td select { padding:5px 7px; }
+  .note { background:var(--acc2); border-radius:8px; padding:10px 14px; margin:10px 0; font-size:14px; }
+  .note.w { background:var(--warn2); }
+  @media (max-width:600px) { .out { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Atelier de candidature</h1>
+  <small>Une offre en entrée, un CV et une lettre sur mesure en sortie. Tu valides et tu envoies.</small>
+</header>
+<nav id="tabs">
+  <button data-t="search" class="on">1. Trouver des offres</button>
+  <button data-t="work">2. Préparer ma candidature</button>
+  <button data-t="track">3. Suivi</button>
+  <button data-t="profile">Mon profil</button>
+</nav>
+<main>
+
+<section id="search" class="on">
+  <p>Un clic ouvre la recherche pré-remplie sur chaque site. Je ne scrape rien et je ne postule pas à ta place : ça évite le bannissement de tes comptes.</p>
+  <div class="row">
+    <div><label for="q">Poste ou mots-clés</label><input id="q" value="assistant gestion PME alternance"></div>
+    <div><label for="loc">Lieu</label><input id="loc" value="Sucy-en-Brie"></div>
+  </div>
+  <div class="links" id="sitelinks"></div>
+  <p class="hint">Quand tu trouves une offre intéressante, copie son texte complet puis va dans l'onglet 2.</p>
+</section>
+
+<section id="work">
+  <div class="row">
+    <div><label for="co">Entreprise</label><input id="co" placeholder="Nom de l'entreprise"></div>
+    <div><label for="job">Intitulé du poste</label><input id="job" placeholder="Assistant(e) de gestion en alternance"></div>
+    <div><label for="url">Lien de l'offre (pour le suivi)</label><input id="url" placeholder="https://..."></div>
+  </div>
+  <label for="offer">Texte de l'offre</label>
+  <textarea id="offer" placeholder="Colle ici l'annonce complète : missions, profil recherché, compétences."></textarea>
+  <button class="p" id="analyse">Analyser l'offre</button>
+
+  <div id="result" style="display:none">
+    <div class="score"><b id="pct">0%</b><div style="flex:1"><div class="bar"><i id="barfill" style="width:0"></i></div><div class="hint" id="scoretxt"></div></div></div>
+    <label>Ce que l'offre demande et que tu as déjà</label>
+    <div class="tags" id="have"></div>
+    <label>Ce que l'offre demande et qui n'est pas dans ton profil</label>
+    <div class="tags" id="miss"></div>
+    <div class="note w">Coche uniquement ce que tu maîtrises vraiment. Un recruteur te le demandera en entretien. Rien n'est ajouté sans ton accord.</div>
+
+    <label for="mode">Génération</label>
+    <select id="mode">
+      <option value="ia">Avec l'IA Claude (meilleur résultat, clé API requise, voir « Mon profil »)</option>
+      <option value="local">Sans IA (modèle automatique, gratuit)</option>
+    </select>
+    <button class="p" id="gen">Générer CV et lettre</button>
+    <span class="hint" id="status"></span>
+
+    <div class="out" id="out" style="display:none">
+      <div>
+        <label for="cv">CV adapté (texte simple, lisible par les ATS)</label>
+        <textarea id="cv"></textarea>
+        <div class="acts">
+          <button class="s" data-copy="cv">Copier</button>
+          <button class="s" data-dl="cv" data-ext="txt">Télécharger .txt</button>
+          <button class="s" data-dl="cv" data-ext="doc">Télécharger .doc</button>
+          <button class="s" data-print="cv">Imprimer / PDF</button>
+        </div>
+      </div>
+      <div>
+        <label for="lm">Lettre de motivation</label>
+        <textarea id="lm"></textarea>
+        <div class="acts">
+          <button class="s" data-copy="lm">Copier</button>
+          <button class="s" data-dl="lm" data-ext="txt">Télécharger .txt</button>
+          <button class="s" data-dl="lm" data-ext="doc">Télécharger .doc</button>
+          <button class="s" data-print="lm">Imprimer / PDF</button>
+        </div>
+      </div>
+    </div>
+    <div id="after" style="display:none">
+      <button class="p" id="addtrack">Ajouter au suivi comme « Envoyée »</button>
+      <p class="hint">Relis tout avant d'envoyer. Les deux textes sont modifiables dans les cases.</p>
+    </div>
+  </div>
+</section>
+
+<section id="track">
+  <div class="acts"><button class="s" id="csv">Exporter en CSV</button></div>
+  <table>
+    <thead><tr><th>Date</th><th>Entreprise</th><th>Poste</th><th>Score</th><th>Statut</th><th>Relance</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="hint" id="emptytrack">Aucune candidature pour l'instant. La date de relance est fixée à 7 jours après l'envoi.</p>
+</section>
+
+<section id="profile">
+  <div class="row">
+    <div><label for="p_name">Nom</label><input id="p_name"></div>
+    <div><label for="p_mail">Email</label><input id="p_mail" placeholder="ton@email.fr"></div>
+    <div><label for="p_tel">Téléphone</label><input id="p_tel" placeholder="06 ..."></div>
+    <div><label for="p_city">Ville</label><input id="p_city"></div>
+  </div>
+  <label for="p_edu">Formation</label>
+  <textarea id="p_edu" style="min-height:70px"></textarea>
+  <label for="p_base">Expériences et compétences (la source de vérité : l'outil n'utilise que ça)</label>
+  <textarea id="p_base" style="min-height:300px"></textarea>
+  <label for="p_key">Clé API Anthropic (optionnelle)</label>
+  <input id="p_key" type="password" placeholder="sk-ant-...">
+  <p class="hint">Stockée uniquement dans ce navigateur, jamais dans le dépôt. Sans clé, le mode « sans IA » fonctionne quand même.</p>
+  <button class="p" id="saveprofile">Enregistrer</button> <span class="hint" id="saved"></span>
+</section>
+
+</main>
+<script src="app.js"></script>
+</body>
+</html>
