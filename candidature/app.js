@@ -12,13 +12,6 @@ const DEFAULT_PROFILE = {
   city: 'Sucy-en-Brie (94), mobile en Île-de-France (75/91/92/93/94/95)',
   edu: "BTS Gestion de la PME (GPME), 2e année, 2025-2027, SKALE Collaborative Business School, Antony (92). Rythme : 2 jours école, 3 jours entreprise.",
   base: `EXPÉRIENCES
-Assistant gestionnaire d'appels d'offres (alternance), NGE Bâtiment (groupe NGE), depuis oct. 2026
-- Constitution des dossiers de candidature aux marchés publics (DC1, DC2) après décision go / no go de la direction du développement
-- Création et structuration des dossiers de réponse, suivi des pièces à fournir et des délais
-- Consolidation et mise en forme des références des co-traitants
-- Tableaux de suivi Excel et supports PowerPoint pour les réponses aux appels d'offres
-- Participation à la candidature d'un projet hospitalier public en Île-de-France
-
 Assistant de gestion (stage), Hetep-Iaout Services (HIS), La Courneuve (93), avr. à mai 2026
 - Facturation : traitement d'environ 17 factures clients et fournisseurs par semaine sur Pennylane, suivi des règlements et relances
 - Gestion RH : mise à jour et suivi de 169 dossiers salariés sur une base Excel, collecte des éléments variables de paie
@@ -79,9 +72,6 @@ const KW = [
   ['Polyvalence', ['polyvalence', 'polyvalent', 'polyvalente']],
   ['Esprit d\'équipe', ['esprit d\'equipe', 'travail en equipe', 'collaboratif']],
   ['Anglais', ['anglais', 'english']],
-  ['Appels d\'offres et marchés publics', ['appel d\'offres', 'appels d\'offres', 'marches publics', 'marche public', 'dc1', 'dc2', 'dce', 'candidature']],
-  ['PowerPoint', ['powerpoint']],
-  ['Gestion de projet', ['gestion de projet', 'chef de projet', 'suivi de projet', 'pilotage']],
 ];
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘]/g, "'");
