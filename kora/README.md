@@ -40,17 +40,23 @@ echo "alias kora='$PWD/kora.py'" >> ~/.bashrc && source ~/.bashrc
 
 ## Activer l'IA
 
-Sans IA, tout fonctionne avec des règles locales. Avec l'IA (Claude), le recruteur rebondit sur tes réponses, les corrections de révision sont plus fines, les relances et les fiches sont rédigées.
+Sans IA, tout fonctionne avec des règles locales. Avec l'IA, le recruteur rebondit sur tes réponses, les corrections de révision sont plus fines, les relances et les fiches sont rédigées.
+
+Deux possibilités. **Gemini, gratuit** : crée une clé sur aistudio.google.com (bouton « Get API key »), avec des quotas limités par jour. **Claude, payant** : clé sur console.anthropic.com.
+
+Sur le site, colle la clé dans Réglages : Kora reconnaît laquelle c'est. Dans le terminal :
 
 ```bash
-pip install anthropic
+export GEMINI_API_KEY="ta-clé-gemini"
 ```
+
+ou, pour Claude :
 
 ```bash
-export ANTHROPIC_API_KEY="ta-clé"
+pip install anthropic && export ANTHROPIC_API_KEY="ta-clé"
 ```
 
-`./kora.py profil` indique si l'IA est active. `--local` sur une commande force le mode sans IA.
+`./kora.py profil` indique quelle IA est active. `--local` sur une commande force le mode sans IA. Si Google renomme ses modèles, change le modèle dans Réglages (site) ou avec `export KORA_MODELE_GEMINI=...` (terminal).
 
 ## Exemples
 

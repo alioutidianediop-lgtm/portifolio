@@ -297,19 +297,64 @@ def jour(d):
 #  Couche IA (optionnelle)
 # ═══════════════════════════════════════════════════════════════════════════
 
+class Gemini:
+    """Accès gratuit à Gemini (clé Google AI Studio), sans dépendance : appel HTTP direct."""
+
+    def __init__(self, cle):
+        self.cle = cle
+        self.modele = os.environ.get("KORA_MODELE_GEMINI", "gemini-flash-latest")
+
+    def repondre(self, systeme, messages, max_tokens):
+        import urllib.error
+        import urllib.request
+        corps = {
+            "systemInstruction": {"parts": [{"text": systeme}]},
+            "contents": [{"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]}
+                         for m in messages],
+            "generationConfig": {"maxOutputTokens": max(max_tokens, 2000)},
+        }
+        req = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{self.modele}:generateContent",
+            data=json.dumps(corps).encode("utf-8"),
+            headers={"content-type": "application/json", "x-goog-api-key": self.cle}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                d = json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                raise RuntimeError("quota gratuit Gemini atteint pour le moment, réessaie plus tard ou demain")
+            if e.code == 404:
+                raise RuntimeError(f"modèle {self.modele} introuvable (change KORA_MODELE_GEMINI)")
+            if e.code in (400, 403):
+                raise RuntimeError("clé Gemini refusée, vérifie GEMINI_API_KEY")
+            raise RuntimeError(f"erreur Gemini {e.code}")
+        except OSError:
+            raise RuntimeError("pas de connexion à l'API Gemini")
+        cand = (d.get("candidates") or [{}])[0]
+        if not cand or cand.get("finishReason") == "SAFETY" or d.get("promptFeedback", {}).get("blockReason"):
+            raise RuntimeError("Gemini a bloqué cette demande")
+        return "".join(x.get("text", "") for x in cand.get("content", {}).get("parts", [])).strip()
+
+
 class IA:
-    """Accès à Claude via le SDK officiel. Si quelque chose manque, Kora reste en mode local."""
+    """Accès à l'IA : Gemini (gratuit) si GEMINI_API_KEY est défini, sinon Claude via le SDK
+    officiel. Si quelque chose manque, Kora reste en mode local."""
 
     def __init__(self):
         self.client = None
+        self.gemini = None
         self.raison = ""
         if os.environ.get("KORA_SANS_IA"):
             self.raison = "désactivée par KORA_SANS_IA"
             return
+        cle_gemini = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        if cle_gemini:
+            self.gemini = Gemini(cle_gemini)
+            return
         try:
             import anthropic  # noqa: F401
         except ImportError:
-            self.raison = "paquet `anthropic` absent (pip install anthropic)"
+            self.raison = "aucune clé (GEMINI_API_KEY gratuite, ou pip install anthropic pour Claude)"
             return
         self.anthropic = anthropic
         try:
@@ -320,13 +365,28 @@ class IA:
 
     @property
     def active(self):
-        return self.client is not None
+        return self.client is not None or self.gemini is not None
+
+    @property
+    def nom(self):
+        return f"Gemini ({self.gemini.modele})" if self.gemini else f"Claude ({MODELE})"
 
     def demander(self, systeme, messages, effort="low", afficher=True, max_tokens=4000):
         """Envoie la conversation, affiche la réponse au fil de l'eau, renvoie le texte.
         Renvoie None en cas d'échec : l'appelant bascule alors en mode local."""
         if not self.active:
             return None
+        if self.gemini:
+            try:
+                texte = self.gemini.repondre(systeme, messages, max_tokens)
+            except RuntimeError as e:
+                erreur(str(e)[:1].upper() + str(e)[1:] + ".")
+                self.gemini = None
+                self.raison = "erreur pendant la session"
+                return None
+            if afficher:
+                print(cyan("  ┃ ") + texte.replace("\n", "\n" + cyan("  ┃ ")))
+            return texte
         a = self.anthropic
         params = dict(model=MODELE, max_tokens=max_tokens, system=systeme, messages=messages,
                       output_config={"effort": effort},
@@ -1767,7 +1827,7 @@ def cmd_profil(args, ia):
     for e in p["experiences"]:
         para("• " + e, 14)
     print()
-    print(f"  {dim('IA'.ljust(11))} " + (vert(f"active ({MODELE})") if ia.active else jaune("locale : " + ia.raison)))
+    print(f"  {dim('IA'.ljust(11))} " + (vert(f"active, {ia.nom}") if ia.active else jaune("locale : " + ia.raison)))
 
 
 BANNIERE = r"""
@@ -1806,7 +1866,7 @@ def tableau_de_bord(ia):
     anglais = charger("anglais", [])
     if anglais:
         print(f"  Anglais      dernier quiz {anglais[-1]['score']}/{anglais[-1]['total']}")
-    print("  IA           " + (vert("active") if ia.active else jaune("mode local") + dim(" · " + ia.raison)))
+    print("  IA           " + (vert("active, " + ia.nom) if ia.active else jaune("mode local") + dim(" · " + ia.raison)))
     ligne()
     a_venir = [e for e in echeances_triees() if not e.get("fait")
                and (date_fr(e["date"]) - AUJOURDHUI).days <= 120][:5]

@@ -60,10 +60,42 @@ const STYLE = "Écris en français, comme un humain : phrases courtes et variée
 
 /* ---------- IA ---------- */
 const iaActive = () => !!S.get('cle', '');
+// La clé dit qui appeler : les clés Google commencent par AIza, celles d'Anthropic par sk-ant.
+const fournisseur = () => (S.get('cle', '').startsWith('AIza') ? 'gemini' : 'claude');
+const MODELE_GEMINI = 'gemini-flash-latest';
+async function demanderGemini(apiKey, system, messages, max) {
+  const modele = S.get('modele_gemini', '') || MODELE_GEMINI;
+  let r;
+  try {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modele)}:generateContent`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+        generationConfig: { maxOutputTokens: max },
+      }),
+    });
+  } catch (e) { throw new Error("Pas de connexion à l'API Gemini."); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    if (r.status === 429) throw new Error('Quota gratuit Gemini atteint pour le moment. Réessaie plus tard, ou demain.');
+    if (r.status === 404) throw new Error(`Modèle « ${modele} » introuvable. Change-le dans Réglages.`);
+    if (r.status === 400 || r.status === 403) throw new Error('Clé Gemini refusée ou non autorisée. Vérifie-la dans Réglages.');
+    throw new Error(`Erreur Gemini (${r.status}) : ${d.error?.message || ''}`);
+  }
+  const c = d.candidates?.[0];
+  if (!c || c.finishReason === 'SAFETY' || d.promptFeedback?.blockReason) throw new Error('Gemini a bloqué cette demande.');
+  return (c.content?.parts || []).map((x) => x.text || '').join('').trim();
+}
 let Anthropic = null;
 async function demanderIA(system, messages, { effort = 'low', max = 4000, onText } = {}) {
   const apiKey = S.get('cle', '');
   if (!apiKey) throw new Error("Ajoute ta clé API dans Réglages pour utiliser l'IA.");
+  if (fournisseur() === 'gemini') {
+    const t = await demanderGemini(apiKey, system, messages, Math.max(max, 2000));
+    if (onText) onText(t);
+    return t;
+  }
   if (!Anthropic) {
     try { Anthropic = (await import(SDK_URL)).default; } catch (e) { throw new Error("Impossible de charger le module IA. Vérifie ta connexion."); }
   }
@@ -88,8 +120,8 @@ async function demanderIA(system, messages, { effort = 'low', max = 4000, onText
 }
 function majBadge() {
   const b = $('ia-badge'); const on = iaActive();
-  b.textContent = on ? 'IA active' : 'Mode local'; b.classList.toggle('on', on);
-  b.title = on ? `Claude (${MODELE})` : 'Ajoute une clé API dans Réglages pour activer l\'IA';
+  b.textContent = on ? (fournisseur() === 'gemini' ? 'IA : Gemini' : 'IA : Claude') : 'Mode local'; b.classList.toggle('on', on);
+  b.title = on ? (fournisseur() === 'gemini' ? S.get('modele_gemini', '') || MODELE_GEMINI : MODELE) : 'Ajoute une clé API dans Réglages pour activer l\'IA';
 }
 
 /* ---------- navigation ---------- */
@@ -647,7 +679,8 @@ function renderReglages() {
   const p = profil();
   $('pr-prenom').value = p.prenom; $('pr-nom').value = p.nom; $('pr-formation').value = p.formation; $('pr-ville').value = p.ville;
   $('pr-exp').value = p.experiences.join('\n'); $('pr-sig').value = p.signature || '';
-  $('ia-key').value = ''; $('ia-key').placeholder = iaActive() ? 'Clé enregistrée (masquée)' : 'sk-ant-…';
+  $('ia-key').value = ''; $('ia-key').placeholder = iaActive() ? `Clé ${fournisseur() === 'gemini' ? 'Gemini' : 'Claude'} enregistrée (masquée)` : 'AIza… (Gemini) ou sk-ant-… (Claude)';
+  $('ia-modele').value = S.get('modele_gemini', '');
 }
 $('pr-save').onclick = () => {
   const p = profil();
@@ -655,7 +688,13 @@ $('pr-save').onclick = () => {
     experiences: $('pr-exp').value.split('\n').map((x) => x.trim()).filter(Boolean), signature: $('pr-sig').value.trim() });
   S.set('profil', p); toast('Profil enregistré.');
 };
-$('ia-save').onclick = () => { const k = $('ia-key').value.trim(); if (!k) return toast('Colle ta clé d\'abord.'); S.set('cle', k); majBadge(); renderReglages(); toast('Clé enregistrée sur cet appareil.'); };
+$('ia-save').onclick = () => {
+  const k = $('ia-key').value.trim(), m = $('ia-modele').value.trim();
+  if (!k && !iaActive()) return toast('Colle ta clé d\'abord.');
+  if (k) S.set('cle', k);
+  if (m) S.set('modele_gemini', m); else localStorage.removeItem('kora_modele_gemini');
+  majBadge(); renderReglages(); toast('Réglages IA enregistrés sur cet appareil.');
+};
 $('ia-del').onclick = () => { localStorage.removeItem('kora_cle'); majBadge(); renderReglages(); toast('Clé retirée.'); };
 const CLES = ['profil', 'echeances', 'revision', 'journal', 'entretiens', 'anglais'];
 $('d-export').onclick = () => telecharger(`kora-sauvegarde-${iso(TODAY)}.json`, JSON.stringify(Object.fromEntries(CLES.map((k) => [k, S.get(k, null)])), null, 2), 'application/json');
@@ -667,7 +706,7 @@ $('d-import').onchange = async (e) => {
 };
 $('d-reset').onclick = () => {
   if (!confirm('Effacer toutes tes données Kora sur ce navigateur ? Exporte une sauvegarde avant si tu veux les garder.')) return;
-  [...CLES, 'cle'].forEach((k) => localStorage.removeItem('kora_' + k)); majBadge(); toast('Données effacées.'); ouvrir('accueil');
+  [...CLES, 'cle', 'modele_gemini'].forEach((k) => localStorage.removeItem('kora_' + k)); majBadge(); toast('Données effacées.'); ouvrir('accueil');
 };
 
 /* ---------- démarrage ---------- */

@@ -176,8 +176,9 @@
   <button class="p" id="pr-save">Enregistrer le profil</button>
 
   <h3>Intelligence artificielle</h3>
-  <p class="hint">Sans clé, tout marche avec des règles locales. Avec une clé API Anthropic (console.anthropic.com), Kora utilise Claude. La clé reste dans ce navigateur, sur cet appareil. N'utilise pas Kora avec ta clé sur un ordinateur partagé.</p>
-  <label>Clé API <input id="ia-key" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+  <p class="hint">Sans clé, tout marche avec des règles locales. Pour l'IA, colle une clé Gemini (gratuite, sur aistudio.google.com, bouton « Get API key ») ou une clé Claude (payante, sur console.anthropic.com). Kora reconnaît laquelle c'est. La clé reste dans ce navigateur, sur cet appareil : n'utilise pas Kora avec ta clé sur un ordinateur partagé, et ne mets pas d'informations sensibles dans l'IA gratuite.</p>
+  <label>Clé API <input id="ia-key" type="password" autocomplete="off" placeholder="AIza… (Gemini) ou sk-ant-… (Claude)"></label>
+  <label>Modèle Gemini <input id="ia-modele" autocomplete="off" placeholder="gemini-flash-latest (laisse vide si tout marche)"></label>
   <div class="acts"><button class="p" id="ia-save">Enregistrer la clé</button><button class="s" id="ia-del">Retirer la clé</button></div>
 
   <h3>Tes données</h3>
