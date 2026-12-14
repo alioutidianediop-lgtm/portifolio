@@ -3,8 +3,11 @@
 """
 KORA : copilote IA de terminal pour un alternant en BTS Gestion de la PME.
 
-Cinq modules, pensés pour ce que tu vis en ce moment :
-  entretien   simulateur d'entretien d'alternance, avec retour réponse par réponse
+Huit modules, pensés pour ce que tu vis en ce moment :
+  entretien   simulateur d'entretien de stage, d'alternance ou d'école, retour à chaque réponse
+  echeance    tes dates limites avec compte à rebours (candidatures, oraux, démarches)
+  anglais     quiz de vocabulaire pro et conversation corrigée, niveau B1 vers B2
+  point       préparer un bilan avec ton tuteur (fin de période d'essai, point d'étape)
   revise      révision du BTS GPME par répétition espacée (boîtes de Leitner)
   rappro      rapprochement bancaire : relevé (export Qonto ou autre) contre factures
   relance     brouillons de relance pour les factures en retard, ton adapté au retard
@@ -34,7 +37,7 @@ import textwrap
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 MODELE = "claude-opus-5-5"
 DOSSIER = Path(os.environ.get("KORA_HOME", Path.home() / ".kora"))
 AUJOURDHUI = dt.date.today()
@@ -384,10 +387,6 @@ QUESTIONS = [
     ("ouverture", "Présentez-vous en deux minutes.",
      "Trois temps : qui tu es (BTS GPME, rythme), ce que tu as déjà fait avec un chiffre, "
      "pourquoi cette entreprise."),
-    ("motivation", "Pourquoi l'alternance, et pourquoi notre entreprise ?",
-     "Cite un détail précis de l'entreprise : son activité, sa taille, un outil qu'elle utilise."),
-    ("motivation", "Pourquoi le BTS Gestion de la PME ?",
-     "Relie le diplôme à ce que tu as aimé en stage : la facturation, le contact, l'organisation."),
     ("experience", "Racontez-moi une journée type pendant votre dernier stage.",
      "Pense Pennylane le matin, Qonto pour le rapprochement, les dossiers salariés sur Excel."),
     ("experience", "Quelle tâche avez-vous le mieux réussie en stage ? Avec quel résultat ?",
@@ -415,6 +414,43 @@ QUESTIONS = [
     ("cloture", "Avez-vous des questions pour nous ?",
      "Toujours oui. Les outils utilisés, qui sera ton tuteur, à quoi ressemble une bonne première année."),
 ]
+
+# Questions de motivation propres à chaque type d'entretien
+MOTIVATION = {
+    "stage": [
+        ("motivation", "Pourquoi un stage chez nous, et pas dans une autre entreprise ?",
+         "Un fait précis sur l'entreprise (activité, site, actualité récente) relié à ce que tu sais faire."),
+        ("motivation", "Qu'attendez-vous de ce stage, et que pouvez-vous nous apporter en deux mois ?",
+         "Deux mois, c'est court : montre que tu es opérationnel vite (facturation, Excel, suivi de dossiers)."),
+        ("motivation", "Que savez-vous de notre groupe et de nos métiers ?",
+         "Activité, taille, un chiffre, une actualité. Puis le lien avec le service où tu postules."),
+        ("motivation", "Comment un grand groupe peut-il vous servir après une formation tournée vers la PME ?",
+         "Les process sont plus cadrés, les volumes plus gros : c'est exactement ce qui te manque pour progresser."),
+    ],
+    "alternance": [
+        ("motivation", "Pourquoi l'alternance, et pourquoi notre entreprise ?",
+         "Cite un détail précis de l'entreprise : son activité, sa taille, un outil qu'elle utilise."),
+        ("motivation", "Pourquoi le BTS Gestion de la PME ?",
+         "Relie le diplôme à ce que tu as aimé en stage : la facturation, le contact, l'organisation."),
+    ],
+    "ecole": [
+        ("motivation", "Pourquoi cette formation, et pourquoi dans notre établissement ?",
+         "Un cours ou une spécialité précise du programme, et le lien avec ton projet."),
+        ("motivation", "Pourquoi poursuivre en Bac+3 en apprentissage ?",
+         "Tu as déjà vu le terrain en BTS : tu veux la théorie du management sans quitter l'entreprise."),
+        ("motivation", "Quel est votre projet professionnel à cinq ans ?",
+         "Un métier visé, un type de structure, et pourquoi cette formation est l'étape logique."),
+        ("motivation", "Un sujet d'actualité économique qui vous a marqué ces derniers mois ?",
+         "Choisis-en un que tu maîtrises, donne ton avis, relie-le à la gestion d'une organisation."),
+    ],
+}
+
+ROLES = {
+    "stage": "un ou une responsable qui recrute un stagiaire en gestion pour au moins deux mois",
+    "alternance": "un ou une responsable de PME qui recrute un alternant en BTS Gestion de la PME",
+    "ecole": ("un membre du jury d'admission d'une licence 3 ou d'un Bac+3 en management en "
+              "apprentissage, qui évalue la motivation, le projet et la capacité à suivre"),
+}
 
 OUTILS_CONNUS = ["odoo", "pennylane", "qonto", "excel", "sage", "ebp", "cegid", "word", "outlook",
                  "crm", "erp", "google", "tableau croise", "tcd", "powerpoint", "teams"]
@@ -483,32 +519,43 @@ def analyser_reponse(question, reponse):
     if question[0] == "cloture" and "?" not in reponse:
         note -= 2
         conseils.append("Pose au moins une vraie question. Ne pas en avoir, c'est un signal négatif.")
-    if question[0] == "motivation" and not any(m in r for m in ["votre", "vos", "chez vous", "entreprise"]):
-        conseils.append("Parle de l'entreprise elle-même, pas seulement de toi.")
+    if question[0] == "motivation" and not any(m in r for m in ["votre", "vos", "chez vous", "entreprise",
+                                                                  "formation", "groupe", "programme"]):
+        conseils.append("Parle d'eux (entreprise ou formation), pas seulement de toi.")
 
     return max(0.0, min(10.0, round(note, 1))), forces, conseils[:3]
 
 
-def preparer_questions(offre, nb):
+def preparer_questions(offre, nb, genre="stage"):
     """Sélectionne un parcours réaliste : ouverture, motivation, expériences, technique, clôture."""
-    q = {c: [x for x in QUESTIONS if x[0] == c] for c in {x[0] for x in QUESTIONS}}
-    parcours = [q["ouverture"][0], random.choice(q["motivation"])]
-    milieu = random.sample(q["experience"], 2) + random.sample(q["technique"], 1)
-    milieu += random.sample(q["organisation"] + q["soft"] + q["projet"], 1)
-    if offre:
+    pool = [x for x in QUESTIONS if genre == "alternance" or "jours d'école" not in x[1]]
+    q = {c: [x for x in pool if x[0] == c] for c in {x[0] for x in pool}}
+    motiv = MOTIVATION[genre]
+    parcours = [q["ouverture"][0]] + random.sample(motiv, 2 if genre == "ecole" else 1)
+    if genre == "ecole":
+        milieu = random.sample(q["experience"], 1) + random.sample(motiv, 1) + q["projet"]
+        milieu += random.sample(q["soft"], 1)
+    else:
+        milieu = random.sample(q["experience"], 2) + random.sample(q["technique"], 1)
+        milieu += random.sample(q["organisation"] + q["soft"] + q["projet"], 1)
+    milieu = list(dict.fromkeys(m for m in milieu if m not in parcours))
+    if offre and genre != "ecole":
         o = norm(offre)
+        cible = None
         if any(m in o for m in ["relance", "recouvrement", "impaye"]):
-            milieu[2] = QUESTIONS[8]
+            cible = "retard de paiement"
         elif any(m in o for m in ["banque", "rapprochement", "tresorerie"]):
-            milieu[2] = QUESTIONS[7]
-    parcours += milieu[: max(1, nb - 3)]
+            cible = "rapprochement bancaire"
+        if cible:
+            milieu[2] = next(x for x in QUESTIONS if cible in x[1])
+    parcours += milieu[: max(1, nb - len(parcours) - 1)]
     parcours.append(q["cloture"][0])
     return parcours
 
 
-def entretien_local(offre, nb):
+def entretien_local(offre, nb, genre="stage"):
     resultats = []
-    for i, question in enumerate(preparer_questions(offre, nb), 1):
+    for i, question in enumerate(preparer_questions(offre, nb, genre), 1):
         print()
         print(gras(f"  Recruteur ({i}) : ") + question[1])
         rep = saisir_long("Ta réponse")
@@ -526,10 +573,12 @@ def entretien_local(offre, nb):
     return resultats
 
 
-def entretien_ia(ia, offre, nb):
+def entretien_ia(ia, offre, nb, genre="stage", entreprise=""):
+    chez = f" chez {entreprise}" if entreprise else ""
     systeme = (
-        "Tu joues le rôle d'un ou d'une responsable de PME française qui recrute un alternant "
-        "en BTS Gestion de la PME. Tu mènes un vrai entretien : une seule question à la fois, "
+        f"Tu joues le rôle d'{ROLES[genre]}{chez}. Si tu connais cette organisation, appuie-toi sur "
+        "ce que tu sais d'elle pour poser des questions réalistes et vérifier que le candidat s'est "
+        "renseigné. Tu mènes un vrai entretien : une seule question à la fois, "
         "tu rebondis sur ce que le candidat vient de dire, tu creuses quand c'est flou. "
         f"L'entretien compte environ {nb} questions. Après chaque réponse du candidat, écris d'abord "
         "une ligne qui commence par 'RETOUR :' avec une note sur 10 et un conseil précis, puis une "
@@ -537,7 +586,7 @@ def entretien_ia(ia, offre, nb):
         "écris 'FIN' seul sur une ligne, puis un bilan : trois points forts, trois points à "
         "travailler, et la probabilité d'être retenu en une phrase honnête.\n"
         + contexte_profil() + "\n" + STYLE
-        + ("\nOffre d'alternance visée :\n" + offre if offre else "")
+        + ("\nOffre ou formation visée :\n" + offre if offre else "")
     )
     messages = [{"role": "user", "content": "Bonjour, je suis prêt pour l'entretien."}]
     resultats = []
@@ -562,7 +611,10 @@ def entretien_ia(ia, offre, nb):
 
 
 def cmd_entretien(args, ia):
-    titre("Simulateur d'entretien", "mode IA" if ia.active and not args.local else "mode local")
+    genre = getattr(args, "type", None) or "stage"
+    entreprise = getattr(args, "entreprise", None) or ""
+    titre("Simulateur d'entretien", f"{genre}{' · ' + entreprise if entreprise else ''} · "
+          + ("mode IA" if ia.active and not args.local else "mode local"))
     offre = ""
     if args.offre:
         try:
@@ -574,9 +626,11 @@ def cmd_entretien(args, ia):
          "Ctrl+C pour quitter à tout moment.")
     resultats = None
     if ia.active and not args.local:
-        resultats = entretien_ia(ia, offre, args.questions)
+        resultats = entretien_ia(ia, offre, args.questions, genre, entreprise)
     if resultats is None:
-        resultats = entretien_local(offre, args.questions)
+        if entreprise:
+            info(f"Avant de commencer : trois choses que tu sais sur {entreprise}, et pourquoi elles te parlent.")
+        resultats = entretien_local(offre, args.questions, genre)
     notes = [r["note"] for r in resultats if r.get("note") is not None]
     if not notes:
         return
@@ -593,6 +647,7 @@ def cmd_entretien(args, ia):
     if faible.get("note") is not None and faible["note"] < 6:
         info("À retravailler en priorité : " + faible["question"][:120])
     historique.append({"date": AUJOURDHUI.isoformat(), "moyenne": moyenne, "offre": bool(offre),
+                       "type": genre, "entreprise": entreprise,
                        "details": resultats})
     sauver("entretiens", historique[-30:])
     ok("Entretien enregistré dans ton historique.")
@@ -1366,6 +1421,284 @@ def fiche_locale(entrees, bloc, p):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
+#  Module 6 : échéances (candidatures, oraux, démarches)
+# ═══════════════════════════════════════════════════════════════════════════
+
+def echeances_triees():
+    return sorted(charger("echeances", []), key=lambda e: (e["date"], e.get("heure") or "99:99"))
+
+
+def compte_a_rebours(e):
+    jours = (date_fr(e["date"]) - AUJOURDHUI).days
+    if e.get("fait"):
+        return dim("fait")
+    if jours < 0:
+        return rouge(f"dépassée de {-jours} j")
+    if jours == 0:
+        return rouge(gras("aujourd'hui" + (f" à {e['heure']}" if e.get("heure") else "")))
+    if jours == 1:
+        return rouge("demain")
+    if jours <= 7:
+        return jaune(f"dans {jours} j")
+    return f"dans {jours} j"
+
+
+def cmd_echeance(args, ia):
+    liste = echeances_triees()
+    action = args.action or "liste"
+    if action == "ajoute":
+        if not args.reste or len(args.reste) < 2:
+            erreur('Usage : kora echeance ajoute 11/03/2027 "Candidature L3" --heure 18:00')
+            return 1
+        d = date_fr(args.reste[0])
+        if not d:
+            erreur("Date illisible. Écris-la en JJ/MM/AAAA.")
+            return 1
+        liste.append({"date": d.isoformat(), "heure": args.heure or "", "titre": " ".join(args.reste[1:]),
+                      "fait": False})
+        sauver("echeances", sorted(liste, key=lambda e: e["date"]))
+        ok(f"Ajoutée : {jour(d)}{' ' + args.heure if args.heure else ''}, {' '.join(args.reste[1:])}.")
+        return 0
+    if action in ("fait", "supprime"):
+        if not args.reste or not args.reste[0].isdigit() or not 1 <= int(args.reste[0]) <= len(liste):
+            erreur("Donne le numéro affiché par `kora echeance`.")
+            return 1
+        i = int(args.reste[0]) - 1
+        if action == "fait":
+            liste[i]["fait"] = True
+            ok(f"Bravo, c'est bouclé : {liste[i]['titre']}.")
+        else:
+            ok(f"Supprimée : {liste.pop(i)['titre']}.")
+        sauver("echeances", liste)
+        return 0
+    titre("Échéances", f"{sum(1 for e in liste if not e.get('fait'))} en cours")
+    visibles = [(i, e) for i, e in enumerate(liste, 1) if args.tout or not e.get("fait")]
+    tableau(["N°", "Date", "Heure", "Quoi", "Quand"],
+            [[i, jour(date_fr(e["date"])), e.get("heure") or "", e["titre"], compte_a_rebours(e)]
+             for i, e in visibles], [">", "<", "<", "<", "<"])
+    if not liste:
+        info('Ajoute ta première : kora echeance ajoute 17/12/2026 "Entretien de stage" --heure 10:00')
+    return 0
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Module 7 : anglais professionnel (niveau B1 vers B2)
+# ═══════════════════════════════════════════════════════════════════════════
+
+VOCAB = [
+    ("entretien", "entretien d'embauche", "job interview"),
+    ("entretien", "stage", "internship"),
+    ("entretien", "stagiaire", "intern"),
+    ("entretien", "apprentissage (alternance)", "apprenticeship / work-study program"),
+    ("entretien", "lettre de motivation", "cover letter"),
+    ("entretien", "compétences", "skills"),
+    ("entretien", "points forts", "strengths"),
+    ("entretien", "points faibles", "weaknesses"),
+    ("entretien", "tuteur (en entreprise)", "mentor / supervisor"),
+    ("entretien", "période d'essai", "probation period / trial period"),
+    ("entretien", "être à l'aise avec", "to be comfortable with"),
+    ("entretien", "rigoureux", "thorough / rigorous"),
+    ("entretien", "ponctuel", "punctual / on time"),
+    ("entretien", "postuler à un poste", "to apply for a job / to apply for a position"),
+    ("bureau", "réunion", "meeting"),
+    ("bureau", "ordre du jour", "agenda"),
+    ("bureau", "compte rendu", "minutes / report"),
+    ("bureau", "date limite", "deadline"),
+    ("bureau", "tableur", "spreadsheet"),
+    ("bureau", "tableau de bord", "dashboard"),
+    ("bureau", "appel d'offres", "call for tenders / tender"),
+    ("bureau", "sous-traitant", "subcontractor"),
+    ("bureau", "congés payés", "paid leave"),
+    ("bureau", "heures supplémentaires", "overtime"),
+    ("bureau", "démissionner", "to resign / to quit"),
+    ("bureau", "collègue", "colleague / coworker"),
+    ("gestion", "facture", "invoice"),
+    ("gestion", "devis", "quote / estimate"),
+    ("gestion", "bon de commande", "purchase order"),
+    ("gestion", "fournisseur", "supplier"),
+    ("gestion", "relance de paiement", "payment reminder"),
+    ("gestion", "retard de paiement", "late payment"),
+    ("gestion", "échéance (de paiement)", "due date"),
+    ("gestion", "rapprochement bancaire", "bank reconciliation"),
+    ("gestion", "trésorerie", "cash flow / treasury"),
+    ("gestion", "chiffre d'affaires", "turnover / revenue"),
+    ("gestion", "bénéfice", "profit"),
+    ("gestion", "comptabilité", "accounting"),
+    ("gestion", "fiche de paie", "payslip"),
+    ("gestion", "salarié", "employee"),
+]
+
+PHRASES = [
+    ("Je prépare un BTS en gestion de PME, en deuxième année.",
+     "I'm in the second year of a two-year degree in SME management."),
+    ("J'ai traité environ dix-sept factures par semaine.",
+     "I handled about seventeen invoices a week."),
+    ("Je suis à l'aise avec Excel et les logiciels de gestion.",
+     "I'm comfortable with Excel and business management software."),
+    ("Pourriez-vous répéter, s'il vous plaît ?", "Could you repeat that, please?"),
+    ("Je vous recontacte d'ici vendredi.", "I'll get back to you by Friday."),
+    ("Ce qui me plaît dans ce poste, c'est le contact avec les équipes.",
+     "What I like about this position is working closely with the teams."),
+    ("Je cherche à progresser en gestion de projet.", "I'm looking to improve my project management skills."),
+    ("Vous trouverez ma facture en pièce jointe.", "Please find my invoice attached."),
+]
+
+
+def correct_en(reponse, attendu):
+    r = norm(reponse).strip(" .!?")
+    options = [norm(o).strip(" .!?") for o in attendu.split(" / ")]
+    if r in options:
+        return 1.0
+    sans_article = lambda x: re.sub(r"^(the|a|an|to) ", "", x)
+    if sans_article(r) in [sans_article(o) for o in options]:
+        return 0.9
+    return max(difflib.SequenceMatcher(None, r, o).ratio() for o in options)
+
+
+def lecon_ia(ia, theme):
+    systeme = (
+        "Tu es professeur d'anglais pour un francophone de niveau B1 qui vise le B2 et des entretiens "
+        f"en anglais. Thème de la leçon : {theme}. Tu mènes une conversation en anglais simple, une "
+        "question à la fois. Après chaque réponse de l'élève, écris une ligne 'Correction :' en "
+        "français qui reprend ses erreurs (grammaire, vocabulaire, tournure plus naturelle), puis "
+        "ta question suivante en anglais. Au bout de 6 échanges, écris 'END' seul sur une ligne puis, "
+        "en français, les 5 mots ou expressions à retenir avec leur traduction et l'erreur la plus "
+        "fréquente de l'élève. Pas de markdown, pas d'emojis.")
+    messages = [{"role": "user", "content": "Hello! I'm ready for my English lesson."}]
+    for _ in range(9):
+        print()
+        texte = ia.demander(systeme, messages, effort="low")
+        if texte is None:
+            return False
+        messages.append({"role": "assistant", "content": texte})
+        if re.search(r"^\s*END\s*$", texte, re.M):
+            break
+        rep = saisir_long("Your answer")
+        messages.append({"role": "user", "content": rep or "(I don't know.)"})
+    return True
+
+
+def cmd_anglais(args, ia):
+    titre("Anglais professionnel", f"thème : {args.theme or 'tous'}")
+    if args.conversation:
+        if ia.active and lecon_ia(ia, args.theme or "a job interview for an internship"):
+            return 0
+        alerte("La conversation demande le mode IA (" + ia.raison + "). Je lance le quiz à la place.")
+    cartes = [v for v in VOCAB if not args.theme or v[0] == args.theme] or VOCAB
+    random.shuffle(cartes)
+    bons, serie = 0, cartes[: args.nombre]
+    for n, (_, fr, en) in enumerate(serie, 1):
+        vers_en = random.random() < 0.7
+        question, attendu = (fr, en) if vers_en else (en.split(" / ")[0], fr)
+        print()
+        print(dim(f"  {n}/{len(serie)} · " + ("français vers anglais" if vers_en else "anglais vers français")))
+        rep = demander(gras(question) + " :")
+        score = correct_en(rep, attendu) if rep else 0
+        if score >= 0.95:
+            bons += 1
+            ok("Exact.")
+        elif score >= 0.8:
+            bons += 1
+            ok(f"Presque, attention à l'orthographe : {attendu}")
+        else:
+            erreur(f"Réponse : {attendu}")
+    titre("Score")
+    print(f"  {barre(bons, len(serie))} {bons}/{len(serie)}")
+    fr, en = random.choice(PHRASES)
+    print()
+    info("Phrase à placer cette semaine :")
+    print("    " + dim(fr))
+    print("    " + gras(en))
+    hist = charger("anglais", [])
+    hist.append({"date": AUJOURDHUI.isoformat(), "score": bons, "total": len(serie)})
+    sauver("anglais", hist[-100:])
+    if not ia.active:
+        print()
+        info("Avec l'IA, `kora anglais --conversation` te fait parler et te corrige à chaque réponse.")
+    return 0
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Module 8 : préparer un point avec son tuteur (bilan, fin de période d'essai)
+# ═══════════════════════════════════════════════════════════════════════════
+
+QUESTIONS_POINT = [
+    ("reussites", "Trois choses que tu as faites et dont tu es fier (avec un chiffre si possible)"),
+    ("difficultes", "Ce qui a été difficile, et ce que tu as mis en place pour t'en sortir"),
+    ("envies", "Les missions que tu voudrais qu'on te confie dans les prochains mois"),
+    ("eviter", "Ce que tu ne veux pas devenir ton quotidien (dis-le en termes positifs)"),
+    ("besoins", "Ce dont tu as besoin de ton tuteur : du temps, un retour, un accès, une formation"),
+]
+
+
+def cmd_point(args, ia):
+    titre("Préparer un point avec ton tuteur", args.objet)
+    journal = charger("journal", [])
+    depuis = date_fr(args.depuis) if args.depuis else AUJOURDHUI - dt.timedelta(days=120)
+    faits = [e for e in journal if date_fr(e["date"]) >= depuis]
+    if faits:
+        info(f"{len(faits)} entrée(s) de ton journal depuis le {jour(depuis)} vont nourrir la préparation.")
+    else:
+        alerte("Ton journal est vide sur la période. Note quelques missions avec `kora journal ajoute` : "
+               "un bilan sans faits concrets ne pèse pas.")
+    para("Réponds franchement, personne d'autre que toi ne lit ça. Ligne vide pour passer.")
+    reponses = {}
+    for cle, q in QUESTIONS_POINT:
+        print()
+        print(gras("  " + q))
+        reponses[cle] = saisir_long("Ta réponse")
+    blocs_vus = {b: sum(1 for e in faits if b in e["blocs"]) for b in BLOCS}
+    texte = None
+    if ia.active and not args.local:
+        print()
+        info("Je prépare tes points de discussion.")
+        texte = ia.demander(
+            "Tu aides un apprenti à préparer un entretien avec son tuteur en entreprise. Objectif : "
+            "montrer ce qu'il a apporté, obtenir des missions plus formatrices, et finir sur un "
+            "accord concret. Rédige une préparation en 4 parties titrées en majuscules : CE QUE J'AI "
+            "APPORTÉ (faits tirés du journal et des réponses, chiffrés si possible, rien d'inventé), "
+            "CE QUE J'AI APPRIS, CE QUE JE PROPOSE POUR LA SUITE (formulé comme une proposition utile "
+            "à l'entreprise, jamais comme une plainte), QUESTIONS À POSER. Ajoute à la fin deux "
+            "phrases d'ouverture prêtes à dire. " + STYLE,
+            [{"role": "user", "content": json.dumps({"objet": args.objet, "journal": [e["texte"] for e in faits],
+                                                     "reponses": reponses}, ensure_ascii=False)}],
+            effort="medium")
+    if not texte:
+        lignes = [f"# Préparation : {args.objet}", f"Date : {jour(AUJOURDHUI)}", "", "CE QUE J'AI APPORTÉ"]
+        lignes += [f"- {e['texte']}" for e in faits[-8:]] or ["- [à compléter avec tes missions]"]
+        lignes += [f"- {reponses['reussites']}"] if reponses["reussites"] else []
+        lignes += ["", "CE QUI A ÉTÉ DIFFICILE ET CE QUE J'AI FAIT", reponses["difficultes"] or "[à compléter]",
+                   "", "CE QUE JE PROPOSE POUR LA SUITE",
+                   reponses["envies"] or "[les missions que tu veux, présentées comme utiles à l'équipe]",
+                   "", "CE DONT J'AI BESOIN", reponses["besoins"] or "[à compléter]",
+                   "", "QUESTIONS À POSER",
+                   "- Qu'est-ce que vous attendez de moi d'ici la fin de l'année ?",
+                   "- Sur quoi est-ce que je dois progresser en priorité selon vous ?",
+                   "- Est-ce que je peux prendre en charge [mission] de bout en bout ?",
+                   "", "PHRASE D'OUVERTURE",
+                   "Merci de prendre ce temps. J'ai préparé un point rapide sur ce que j'ai fait, "
+                   "ce que j'ai appris, et ce que je pourrais prendre en charge ensuite."]
+        if reponses["eviter"]:
+            lignes += ["", "NOTE POUR TOI (à ne pas lire tel quel)", reponses["eviter"],
+                       "Transforme-le en proposition : 'je serais plus utile sur…' plutôt que 'je ne veux pas…'."]
+        texte = "\n".join(lignes)
+        print()
+        para(texte, 4)
+    peu = [b for b, n in blocs_vus.items() if n == 0]
+    if faits and peu:
+        print()
+        info("Pour ton BTS, rien sur le bloc " + ", ".join(map(str, peu)) +
+             " pendant la période. C'est un bon argument pour demander une mission dessus.")
+    dossier = Path(args.sortie)
+    dossier.mkdir(parents=True, exist_ok=True)
+    f = dossier / f"point-{AUJOURDHUI.isoformat()}.md"
+    f.write_text(texte, encoding="utf-8")
+    print()
+    ok(f"Préparation enregistrée : {f}")
+    return 0
+
+
+# ═══════════════════════════════════════════════════════════════════════════
 #  Données d'exemple, profil, tableau de bord
 # ═══════════════════════════════════════════════════════════════════════════
 
@@ -1447,7 +1780,7 @@ BANNIERE = r"""
 def tableau_de_bord(ia):
     p = profil()
     print(ocre(BANNIERE))
-    print(dim(f"   copilote d'alternance · BTS GPME · v{VERSION}"))
+    print(dim(f"   copilote d'études et de carrière · BTS GPME · v{VERSION}"))
     heure = dt.datetime.now().hour
     salut = "Bonjour" if 5 <= heure < 18 else "Bonsoir"
     print()
@@ -1468,10 +1801,25 @@ def tableau_de_bord(ia):
         print("  Entretiens   aucun simulé pour l'instant")
     if reste > 0:
         print(f"  Examen       environ {reste} jours avant les épreuves de mai 2027")
+    anglais = charger("anglais", [])
+    if anglais:
+        print(f"  Anglais      dernier quiz {anglais[-1]['score']}/{anglais[-1]['total']}")
     print("  IA           " + (vert("active") if ia.active else jaune("mode local") + dim(" · " + ia.raison)))
     ligne()
+    a_venir = [e for e in echeances_triees() if not e.get("fait")
+               and (date_fr(e["date"]) - AUJOURDHUI).days <= 120][:5]
+    if a_venir:
+        print(gras("  À venir"))
+        for e in a_venir:
+            print(f"  {jour(date_fr(e['date']))}  {e['titre'][:50]:<50}  {compte_a_rebours(e)}")
+        ligne()
+    proche = next((e for e in a_venir if "entretien" in norm(e["titre"])
+                   and 0 <= (date_fr(e["date"]) - AUJOURDHUI).days <= 7), None)
     conseil = None
-    if dues >= 5:
+    if proche:
+        conseil = (f"« {proche['titre']} » arrive {compte_a_rebours(proche)}. Fais une simulation par jour "
+                   "d'ici là : kora entretien --entreprise \"Nom\"")
+    elif dues >= 5:
         conseil = f"{dues} fiches t'attendent. Dix minutes de révision maintenant valent une heure la veille."
     elif semaine == 0:
         conseil = "Rien dans le journal cette semaine. Note une tâche, même petite : c'est ta matière pour l'oral."
@@ -1486,11 +1834,14 @@ def menu(ia):
     while True:
         print()
         action = choix([
-            ("entretien", "Simuler un entretien d'alternance"),
+            ("entretien", "Simuler un entretien (stage, alternance, école)"),
+            ("echeance", "Voir mes échéances"),
             ("revise", "Réviser le BTS (fiches du jour)"),
             ("journal", "Noter ce que j'ai fait aujourd'hui"),
             ("bilan", "Voir le bilan de mon journal par bloc"),
             ("fiche", "Générer une fiche de situation pro"),
+            ("anglais", "Leçon d'anglais"),
+            ("point", "Préparer un point avec mon tuteur"),
             ("rappro", "Faire un rapprochement bancaire"),
             ("relance", "Préparer des relances de factures"),
             ("demo", "Créer des fichiers d'exemple"),
@@ -1498,13 +1849,27 @@ def menu(ia):
         ])
         ns = argparse.Namespace(local=False, offre=None, questions=6, bloc=None, nombre=10, generer=None,
                                 stats=False, texte=None, depuis=None, sortie="fiches", export=None,
-                                analyse=False, releve=None, voir=False, dossier="kora-exemples")
+                                analyse=False, releve=None, voir=False, dossier="kora-exemples",
+                                type="stage", entreprise=None, action=None, reste=[], heure=None,
+                                tout=False, theme=None, conversation=False, objet="Point d'étape")
         if action == "quitter":
             print(dim("  À plus."))
             return
         if action == "entretien":
+            ns.type = choix([("stage", "Stage"), ("alternance", "Alternance"), ("ecole", "École ou licence")],
+                            "Type d'entretien")
+            ns.entreprise = demander("Entreprise ou formation (facultatif) :") or None
             ns.offre = demander("Fichier d'offre (facultatif) :") or None
             cmd_entretien(ns, ia)
+        elif action == "echeance":
+            cmd_echeance(ns, ia)
+        elif action == "anglais":
+            ns.conversation = ia.active and demander("Conversation avec correction ? (o/n)", "o").startswith("o")
+            cmd_anglais(ns, ia)
+        elif action == "point":
+            ns.objet = demander("Objet du point :", "Bilan de période d'essai")
+            ns.sortie = "points"
+            cmd_point(ns, ia)
         elif action == "revise":
             cmd_revise(ns, ia)
         elif action == "journal":
@@ -1537,14 +1902,17 @@ def menu(ia):
 def construire_parseur():
     pa = argparse.ArgumentParser(
         prog="kora", add_help=False,
-        description="Kora, copilote IA de terminal pour l'alternance en BTS GPME.",
+        description="Kora, copilote IA de terminal pour un étudiant en BTS GPME.",
         epilog="Sans argument, Kora ouvre le menu interactif.")
     pa.add_argument("-h", "--aide", action="help", help="afficher cette aide")
     pa.add_argument("--version", action="version", version=f"kora {VERSION}")
     sp = pa.add_subparsers(dest="commande", metavar="commande")
 
-    e = sp.add_parser("entretien", help="simuler un entretien d'alternance")
-    e.add_argument("--offre", help="fichier texte de l'offre visée")
+    e = sp.add_parser("entretien", help="simuler un entretien (stage, alternance, école)")
+    e.add_argument("-t", "--type", choices=["stage", "alternance", "ecole"], default="stage",
+                   help="type d'entretien (défaut stage)")
+    e.add_argument("-e", "--entreprise", help="entreprise ou formation visée")
+    e.add_argument("--offre", help="fichier texte de l'offre ou de la formation")
     e.add_argument("-q", "--questions", type=int, default=6, help="nombre de questions (défaut 6)")
     e.add_argument("--local", action="store_true", help="forcer le mode sans IA")
 
@@ -1577,6 +1945,23 @@ def construire_parseur():
     j.add_argument("-o", "--sortie", default="fiches", help="dossier des fiches (défaut fiches/)")
     j.add_argument("--local", action="store_true", help="fiche à trous sans IA")
 
+    c = sp.add_parser("echeance", help="suivre tes dates limites (candidatures, oraux, démarches)")
+    c.add_argument("action", nargs="?", choices=["liste", "ajoute", "fait", "supprime"], help="défaut : liste")
+    c.add_argument("reste", nargs="*", help="DATE TITRE avec ajoute, NUMÉRO avec fait ou supprime")
+    c.add_argument("--heure", help="heure limite, par exemple 18:00")
+    c.add_argument("--tout", action="store_true", help="afficher aussi les échéances faites")
+
+    a = sp.add_parser("anglais", help="leçon d'anglais professionnel")
+    a.add_argument("--theme", choices=["entretien", "bureau", "gestion"], help="thème du vocabulaire")
+    a.add_argument("-n", "--nombre", type=int, default=10, help="mots par quiz (défaut 10)")
+    a.add_argument("-c", "--conversation", action="store_true", help="conversation corrigée par l'IA")
+
+    pt = sp.add_parser("point", help="préparer un point avec ton tuteur")
+    pt.add_argument("objet", nargs="?", default="Bilan de période d'essai", help="objet du point")
+    pt.add_argument("--depuis", help="journal pris en compte depuis cette date (JJ/MM/AAAA)")
+    pt.add_argument("-o", "--sortie", default="points", help="dossier de sortie (défaut points/)")
+    pt.add_argument("--local", action="store_true", help="préparation sans IA")
+
     d = sp.add_parser("demo", help="créer des fichiers d'exemple")
     d.add_argument("dossier", nargs="?", default="kora-exemples")
 
@@ -1589,7 +1974,8 @@ def main(argv=None):
     args = construire_parseur().parse_args(argv)
     ia = IA()
     commandes = {"entretien": cmd_entretien, "revise": cmd_revise, "rappro": cmd_rappro,
-                 "relance": cmd_relance, "journal": cmd_journal, "demo": cmd_demo, "profil": cmd_profil}
+                 "relance": cmd_relance, "journal": cmd_journal, "demo": cmd_demo, "profil": cmd_profil,
+                 "echeance": cmd_echeance, "anglais": cmd_anglais, "point": cmd_point}
     try:
         if not args.commande:
             menu(ia)

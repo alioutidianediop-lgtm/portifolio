@@ -1,10 +1,13 @@
 # Kora
 
-Copilote IA de terminal pour un alternant en BTS Gestion de la PME. Un seul fichier Python, rien à installer pour démarrer.
+Copilote IA de terminal pour un étudiant en BTS Gestion de la PME. Un seul fichier Python, rien à installer pour démarrer.
 
-Kora fait cinq choses :
+Kora fait huit choses :
 
-- **entretien** : un recruteur de PME te pose des questions, tu réponds comme à l'oral, tu reçois une note et un conseil après chaque réponse.
+- **entretien** : stage, alternance ou admission en école. Un recruteur (ou un jury) te pose des questions, tu réponds comme à l'oral, tu reçois une note et un conseil après chaque réponse.
+- **echeance** : tes dates limites avec compte à rebours, affichées à l'ouverture de Kora.
+- **anglais** : quiz de vocabulaire professionnel, et en mode IA une conversation corrigée à chaque réponse.
+- **point** : préparer un bilan avec ton tuteur (fin de période d'essai, point d'étape) à partir de ton journal.
 - **revise** : 38 fiches sur les quatre blocs du BTS, revues par répétition espacée. Ce que tu sais revient rarement, ce que tu rates revient demain.
 - **rappro** : rapprochement bancaire entre un export de relevé (Qonto ou autre) et ta liste de factures. Paiements partiels, opérations sans justificatif, factures en retard.
 - **relance** : brouillons de relance pour chaque facture en retard, avec un ton qui monte selon le retard.
@@ -44,7 +47,14 @@ export ANTHROPIC_API_KEY="ta-clé"
 ## Exemples
 
 ```bash
-./kora.py entretien --offre kora-exemples/offre.txt
+./kora.py entretien --type stage --entreprise "Nom de l'entreprise"
+./kora.py entretien --type ecole --entreprise "Nom de la licence"
+./kora.py entretien --type alternance --offre kora-exemples/offre.txt
+./kora.py echeance ajoute 11/03/2027 "Dossier de candidature" --heure 18:00
+./kora.py echeance fait 1
+./kora.py anglais --theme entretien
+./kora.py anglais --conversation
+./kora.py point "Bilan de période d'essai"
 ./kora.py revise --bloc 3
 ./kora.py revise --generer "la paie et les cotisations sociales"
 ./kora.py rappro kora-exemples/releve.csv kora-exemples/factures.csv --export rapport.csv --analyse
@@ -64,4 +74,4 @@ Factures : un numéro, un client ou fournisseur, une date, une échéance, un mo
 
 ## Données
 
-Tout reste sur ta machine, dans `~/.kora/` (profil, progression de révision, journal, historique d'entretiens). Pour changer d'endroit : `export KORA_HOME=/autre/dossier`.
+Tout reste sur ta machine, dans `~/.kora/` (profil, échéances, progression de révision, journal, historique d'entretiens et d'anglais). Pour changer d'endroit : `export KORA_HOME=/autre/dossier`.
