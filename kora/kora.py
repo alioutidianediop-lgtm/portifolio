@@ -37,7 +37,9 @@ import textwrap
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
+SOURCE = ("https://raw.githubusercontent.com/alioutidianediop-lgtm/portifolio/"
+          "claude/busy-ritchie-e21sa5/kora/kora.py")
 MODELE = "claude-opus-5-5"
 DOSSIER = Path(os.environ.get("KORA_HOME", Path.home() / ".kora"))
 AUJOURDHUI = dt.date.today()
@@ -1899,6 +1901,44 @@ def menu(ia):
 #  Ligne de commande
 # ═══════════════════════════════════════════════════════════════════════════
 
+def restaurer_terminal():
+    """Coupe le mode « collage encadré » que la saisie peut laisser actif après un Ctrl+C.
+    Sans ça, bash reçoit ^[[200~ devant chaque commande collée."""
+    if sys.stdout.isatty():
+        sys.stdout.write("\033[?2004l")
+        sys.stdout.flush()
+
+
+def cmd_maj(args, ia):
+    """Télécharge la dernière version de Kora et remplace ce fichier."""
+    import urllib.request
+    titre("Mise à jour de Kora", f"version actuelle {VERSION}")
+    try:
+        with urllib.request.urlopen(SOURCE, timeout=30) as r:
+            code = r.read().decode("utf-8")
+    except OSError as e:
+        erreur(f"Téléchargement impossible : {e}")
+        return 1
+    m = re.search(r'^VERSION = "([^"]+)"', code, re.M)
+    try:
+        compile(code, "kora.py", "exec")
+    except SyntaxError:
+        m = None
+    if not m:
+        erreur("Le fichier reçu n'est pas une version valide de Kora. Rien n'a été modifié.")
+        return 1
+    if m.group(1) == VERSION and not args.forcer:
+        ok(f"Tu as déjà la dernière version ({VERSION}).")
+        return 0
+    cible = Path(__file__).resolve()
+    tmp = cible.with_suffix(".tmp")
+    tmp.write_text(code, encoding="utf-8")
+    tmp.chmod(cible.stat().st_mode)
+    tmp.replace(cible)
+    ok(f"Kora est passé de la version {VERSION} à la version {m.group(1)}.")
+    return 0
+
+
 def construire_parseur():
     pa = argparse.ArgumentParser(
         prog="kora", add_help=False,
@@ -1965,6 +2005,9 @@ def construire_parseur():
     d = sp.add_parser("demo", help="créer des fichiers d'exemple")
     d.add_argument("dossier", nargs="?", default="kora-exemples")
 
+    u = sp.add_parser("maj", help="mettre Kora à jour")
+    u.add_argument("--forcer", action="store_true", help="retélécharger même si la version est identique")
+
     p = sp.add_parser("profil", help="voir ou modifier ton profil")
     p.add_argument("--modifier", action="store_true")
     return pa
@@ -1975,7 +2018,7 @@ def main(argv=None):
     ia = IA()
     commandes = {"entretien": cmd_entretien, "revise": cmd_revise, "rappro": cmd_rappro,
                  "relance": cmd_relance, "journal": cmd_journal, "demo": cmd_demo, "profil": cmd_profil,
-                 "echeance": cmd_echeance, "anglais": cmd_anglais, "point": cmd_point}
+                 "echeance": cmd_echeance, "anglais": cmd_anglais, "point": cmd_point, "maj": cmd_maj}
     try:
         if not args.commande:
             menu(ia)
@@ -1985,6 +2028,8 @@ def main(argv=None):
         print()
         print(dim("  Interrompu."))
         return 130
+    finally:
+        restaurer_terminal()
 
 
 if __name__ == "__main__":
