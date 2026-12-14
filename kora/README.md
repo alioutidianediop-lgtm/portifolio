@@ -13,7 +13,15 @@ Kora fait huit choses :
 - **relance** : brouillons de relance pour chaque facture en retard, avec un ton qui monte selon le retard.
 - **journal** : tu notes ce que tu fais en alternance, Kora classe par bloc du BTS et en tire des fiches de situation professionnelle.
 
-## Lancer
+## Version web
+
+Kora existe aussi en site, dans ce même dossier (`index.html`, `web.js`, `web.css`, `data.js`). Une fois sur la branche `main`, GitHub Pages le publie à cette adresse :
+
+https://alioutidianediop-lgtm.github.io/portifolio/kora/
+
+Tout se passe dans le navigateur : tes données restent dans le stockage local de l'appareil. L'onglet Réglages permet d'ajouter une clé API pour l'IA, et d'exporter une sauvegarde pour passer d'un appareil à l'autre. Les questions, fiches et mots d'anglais viennent de `kora.py` : après une modification, relance `python3 generer_data.py` pour mettre `data.js` à jour.
+
+## Lancer dans le terminal
 
 ```bash
 cd kora

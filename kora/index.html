@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kora, copilote d'études et de carrière</title>
+<meta name="description" content="Entretiens, révisions BTS GPME, anglais, échéances, journal d'alternance, rapprochement bancaire. Tout reste dans ton navigateur.">
+<link rel="stylesheet" href="web.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo" aria-hidden="true">K</span>
+    <div><h1>Kora</h1><small>copilote d'études et de carrière · BTS GPME</small></div>
+  </div>
+  <button class="badge" id="ia-badge" type="button" data-go="reglages">IA : …</button>
+</header>
+
+<nav id="nav" aria-label="Modules">
+  <button data-tab="accueil" class="on">Accueil</button>
+  <button data-tab="entretien">Entretien</button>
+  <button data-tab="echeances">Échéances</button>
+  <button data-tab="revise">Réviser</button>
+  <button data-tab="anglais">Anglais</button>
+  <button data-tab="journal">Journal</button>
+  <button data-tab="point">Point tuteur</button>
+  <button data-tab="gestion">Rappro et relances</button>
+  <button data-tab="reglages">Réglages</button>
+</nav>
+
+<main>
+<!-- ============ ACCUEIL ============ -->
+<section id="accueil" class="on">
+  <h2 id="salut">Bonjour.</h2>
+  <div class="tiles" id="tiles"></div>
+  <div id="conseil"></div>
+  <h3>À venir</h3>
+  <div id="a-venir"></div>
+</section>
+
+<!-- ============ ENTRETIEN ============ -->
+<section id="entretien">
+  <div id="ent-setup">
+    <h2>Simuler un entretien</h2>
+    <p class="hint">Réponds comme à l'oral. Sans IA, tu as une note et des conseils après chaque réponse. Avec l'IA, le recruteur rebondit sur ce que tu dis.</p>
+    <div class="row">
+      <label>Type d'entretien
+        <select id="ent-type">
+          <option value="stage">Stage</option>
+          <option value="alternance">Alternance</option>
+          <option value="ecole">École ou licence</option>
+        </select>
+      </label>
+      <label>Entreprise ou formation <input id="ent-entreprise" placeholder="facultatif"></label>
+      <label>Nombre de questions <input id="ent-nb" type="number" min="4" max="12" value="6"></label>
+    </div>
+    <label>Offre ou présentation de la formation <textarea id="ent-offre" placeholder="Colle le texte de l'offre (facultatif)"></textarea></label>
+    <button class="p" id="ent-go">Commencer l'entretien</button>
+    <div id="ent-histo"></div>
+  </div>
+  <div id="ent-live" hidden>
+    <div class="acts"><b id="ent-titre"></b><span class="grow"></span><button class="s" id="ent-stop">Arrêter</button></div>
+    <div class="chat" id="ent-chat"></div>
+    <div id="ent-saisie">
+      <textarea id="ent-rep" placeholder="Ta réponse…"></textarea>
+      <div class="acts"><button class="p" id="ent-envoi">Envoyer</button><span class="hint">Ctrl+Entrée pour envoyer</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ÉCHÉANCES ============ -->
+<section id="echeances">
+  <h2>Échéances</h2>
+  <p class="hint">Candidatures, oraux, démarches. Elles s'affichent aussi sur l'accueil.</p>
+  <form class="row" id="ech-form">
+    <label>Date <input type="date" id="ech-date" required></label>
+    <label>Heure <input type="time" id="ech-heure"></label>
+    <label class="span2">Quoi <input id="ech-titre" required placeholder="Ex. : dossier de candidature en licence"></label>
+  </form>
+  <button class="p" id="ech-ajout">Ajouter</button>
+  <label class="check"><input type="checkbox" id="ech-tout"> Afficher aussi les échéances faites</label>
+  <div id="ech-liste"></div>
+</section>
+
+<!-- ============ RÉVISER ============ -->
+<section id="revise">
+  <h2>Réviser le BTS GPME</h2>
+  <p class="hint">Répétition espacée : une fiche réussie revient de plus en plus tard, une fiche ratée revient demain.</p>
+  <div class="acts">
+    <label class="inline">Bloc
+      <select id="rev-bloc"><option value="">Tous</option><option value="1">1 · Clients et fournisseurs</option><option value="2">2 · Risques et finance</option><option value="3">3 · Ressources humaines</option><option value="4">4 · Organisation et numérique</option></select>
+    </label>
+    <button class="p" id="rev-go">Commencer</button>
+  </div>
+  <div id="rev-carte"></div>
+  <h3>Progression</h3>
+  <div id="rev-stats"></div>
+  <details class="card"><summary>Créer de nouvelles fiches avec l'IA</summary>
+    <label>Thème <input id="rev-theme" placeholder="Ex. : la paie et les cotisations sociales"></label>
+    <button class="s" id="rev-gen">Générer 5 fiches</button>
+    <div id="rev-gen-out"></div>
+  </details>
+</section>
+
+<!-- ============ ANGLAIS ============ -->
+<section id="anglais">
+  <h2>Anglais professionnel</h2>
+  <div class="acts">
+    <label class="inline">Thème
+      <select id="ang-theme"><option value="">Tous</option><option value="entretien">Entretien</option><option value="bureau">Bureau</option><option value="gestion">Gestion</option></select>
+    </label>
+    <button class="p" id="ang-quiz">Quiz de 10 mots</button>
+    <button class="s" id="ang-conv">Conversation corrigée (IA)</button>
+  </div>
+  <div id="ang-zone"></div>
+  <div class="note" id="ang-phrase"></div>
+</section>
+
+<!-- ============ JOURNAL ============ -->
+<section id="journal">
+  <h2>Journal d'alternance</h2>
+  <p class="hint">Note ce que tu fais. Kora classe par bloc du BTS et en tire des fiches de situation professionnelle.</p>
+  <textarea id="jou-texte" placeholder="Ex. : saisie de 14 factures fournisseurs sur Pennylane, 2 erreurs de TVA corrigées"></textarea>
+  <button class="p" id="jou-ajout">Ajouter au journal</button>
+  <h3>Bilan par bloc</h3>
+  <div id="jou-bilan"></div>
+  <h3>Entrées</h3>
+  <div id="jou-liste"></div>
+  <h3>Fiche de situation professionnelle</h3>
+  <div class="acts">
+    <label class="inline">Bloc
+      <select id="fiche-bloc"><option value="">Automatique</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+    </label>
+    <button class="s" id="fiche-go">Générer la fiche</button>
+  </div>
+  <div id="fiche-out"></div>
+</section>
+
+<!-- ============ POINT TUTEUR ============ -->
+<section id="point">
+  <h2>Préparer un point avec ton tuteur</h2>
+  <p class="hint">Bilan de période d'essai, point d'étape. Réponds franchement : personne d'autre que toi ne lit ça. Ton journal des quatre derniers mois est pris en compte.</p>
+  <label>Objet du point <input id="pt-objet" value="Bilan de période d'essai"></label>
+  <div id="pt-questions"></div>
+  <button class="p" id="pt-go">Préparer mes points de discussion</button>
+  <div id="pt-out"></div>
+</section>
+
+<!-- ============ GESTION ============ -->
+<section id="gestion">
+  <h2>Rapprochement bancaire et relances</h2>
+  <p class="hint">Fichiers CSV : un relevé (export Qonto ou autre banque) et la liste des factures. Rien n'est envoyé nulle part, tout est calculé dans ton navigateur.</p>
+  <div class="row">
+    <label>Relevé bancaire (CSV) <input type="file" id="g-releve" accept=".csv,text/csv"></label>
+    <label>Factures (CSV) <input type="file" id="g-factures" accept=".csv,text/csv"></label>
+  </div>
+  <div class="acts">
+    <button class="p" id="g-go">Rapprocher</button>
+    <button class="s" id="g-demo">Essayer avec un exemple</button>
+  </div>
+  <div id="g-out"></div>
+</section>
+
+<!-- ============ RÉGLAGES ============ -->
+<section id="reglages">
+  <h2>Réglages</h2>
+  <h3>Ton profil</h3>
+  <div class="row">
+    <label>Prénom <input id="pr-prenom"></label>
+    <label>Nom complet <input id="pr-nom"></label>
+    <label>Formation <input id="pr-formation"></label>
+    <label>Ville <input id="pr-ville"></label>
+  </div>
+  <label>Expériences (une par ligne, sert de contexte à l'IA) <textarea id="pr-exp"></textarea></label>
+  <label>Signature des mails <textarea id="pr-sig" class="short"></textarea></label>
+  <button class="p" id="pr-save">Enregistrer le profil</button>
+
+  <h3>Intelligence artificielle</h3>
+  <p class="hint">Sans clé, tout marche avec des règles locales. Avec une clé API Anthropic (console.anthropic.com), Kora utilise Claude. La clé reste dans ce navigateur, sur cet appareil. N'utilise pas Kora avec ta clé sur un ordinateur partagé.</p>
+  <label>Clé API <input id="ia-key" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+  <div class="acts"><button class="p" id="ia-save">Enregistrer la clé</button><button class="s" id="ia-del">Retirer la clé</button></div>
+
+  <h3>Tes données</h3>
+  <p class="hint">Tout est stocké dans ce navigateur. Exporte une sauvegarde pour passer sur un autre appareil.</p>
+  <div class="acts">
+    <button class="s" id="d-export">Exporter une sauvegarde</button>
+    <label class="s file">Importer une sauvegarde <input type="file" id="d-import" accept=".json" hidden></label>
+    <button class="s danger" id="d-reset">Tout effacer</button>
+  </div>
+</section>
+</main>
+
+<footer>Kora · tes données restent dans ton navigateur · <a href="https://github.com/alioutidianediop-lgtm/portifolio/tree/main/kora">code source</a></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="web.js"></script>
+</body>
+</html>
