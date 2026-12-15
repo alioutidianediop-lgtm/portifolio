@@ -60,8 +60,9 @@ const STYLE = "Écris en français, comme un humain : phrases courtes et variée
 
 /* ---------- IA ---------- */
 const iaActive = () => !!S.get('cle', '');
-// La clé dit qui appeler : les clés Google commencent par AIza, celles d'Anthropic par sk-ant.
-const fournisseur = () => (S.get('cle', '').startsWith('AIza') ? 'gemini' : 'claude');
+// La clé dit qui appeler : celles d'Anthropic commencent par sk-ant, toutes les autres sont
+// traitées comme des clés Google (anciennes en AIza, nouvelles en AQ.).
+const fournisseur = () => (S.get('cle', '').startsWith('sk-ant') ? 'claude' : 'gemini');
 const MODELE_GEMINI = 'gemini-flash-latest';
 async function demanderGemini(apiKey, system, messages, max) {
   const modele = S.get('modele_gemini', '') || MODELE_GEMINI;
@@ -679,7 +680,7 @@ function renderReglages() {
   const p = profil();
   $('pr-prenom').value = p.prenom; $('pr-nom').value = p.nom; $('pr-formation').value = p.formation; $('pr-ville').value = p.ville;
   $('pr-exp').value = p.experiences.join('\n'); $('pr-sig').value = p.signature || '';
-  $('ia-key').value = ''; $('ia-key').placeholder = iaActive() ? `Clé ${fournisseur() === 'gemini' ? 'Gemini' : 'Claude'} enregistrée (masquée)` : 'AIza… (Gemini) ou sk-ant-… (Claude)';
+  $('ia-key').value = ''; $('ia-key').placeholder = iaActive() ? `Clé ${fournisseur() === 'gemini' ? 'Gemini' : 'Claude'} enregistrée (masquée)` : 'Clé Gemini (AIza… ou AQ.…) ou Claude (sk-ant-…)';
   $('ia-modele').value = S.get('modele_gemini', '');
 }
 $('pr-save').onclick = () => {
